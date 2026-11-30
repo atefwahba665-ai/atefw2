@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">مكتب عاطف وهبة</string>
+    <string name="office_full_title">مكتب عاطف وهبة للخدمات العامة</string>
+    <string name="office_subtitle">نظام إدارة التوصيل الذكي وحساب المسافات والعمولات</string>
+    <string name="logo_content_desc">شعار مكتب عاطف وهبة للخدمات العامة</string>
+    <string name="avatar_content_desc">الصورة الشخصية</string>
+    <string name="id_card_front_desc">صورة البطاقة الشخصية - الوجه الأمامي</string>
+    <string name="id_card_back_desc">صورة البطاقة الشخصية - الوجه الخلفي</string>
+    <string name="back_content_desc">رجوع</string>
+</resources>

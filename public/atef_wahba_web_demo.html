@@ -1,0 +1,1440 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<meta name="theme-color" content="#090d16" />
+<title>مكتب عاطف وهبة للخدمات العامة - نسخة الويب للتجربة</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root{--bg:#090d16;--card:#111c30;--soft:#1e293b;--line:#334155;--text:#f8fafc;--muted:#94a3b8;--ok:#10b981;--bad:#ef4444;--warn:#f59e0b;--main:#0ea5e9;--accent:#6366f1}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);padding-bottom:48px;line-height:1.5}
+  button,input,select,textarea{font:inherit}
+  button{cursor:pointer;border:0;border-radius:12px;padding:10px 15px;background:var(--main);color:#fff;font-weight:700;transition:all 0.18s;box-shadow:0 3px 8px rgba(14,165,233,0.28);font-size:13px;white-space:nowrap;touch-action:manipulation;min-height:42px}
+  button:hover{opacity:0.92;transform:translateY(-1px)}
+  button:disabled{opacity:0.45;cursor:not-allowed;transform:none}
+  button.ghost{background:var(--soft);color:var(--text);box-shadow:none;border:1px solid var(--line)}
+  button.ok{background:var(--ok);color:#fff;box-shadow:0 3px 8px rgba(16,185,129,0.28)}
+  button.bad{background:var(--bad);color:#fff;box-shadow:0 3px 8px rgba(239,68,68,0.28)}
+  button.warn{background:var(--warn);color:#1e293b;box-shadow:0 3px 8px rgba(245,158,11,0.28)}
+  button.accent{background:var(--accent);color:#fff;box-shadow:0 3px 8px rgba(99,102,241,0.28)}
+
+  input,select,textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#070d18;color:var(--text);outline:none;transition:border 0.2s}
+  input[type="checkbox"]{width:auto;accent-color:var(--main);transform:scale(1.15);cursor:pointer}
+  input:focus,select:focus,textarea:focus{border-color:var(--main)}
+
+  .wrap{max-width:1180px;margin:auto;padding:16px}
+  .card{background:linear-gradient(145deg,#111c30,#0d1526);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 10px 28px rgba(0,0,0,0.45)}
+  .grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:850px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+  .portal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:16px}
+  @media(max-width:720px){.portal-grid{grid-template-columns:1fr}}
+  .portal-card{background:linear-gradient(145deg,#132138,#0c1424);border:1px solid var(--line);border-radius:18px;padding:18px;cursor:pointer;transition:all 0.2s;text-align:right;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+  .portal-card:hover{border-color:var(--main);transform:translateY(-2px);box-shadow:0 8px 24px rgba(14,165,233,0.18)}
+
+  .muted{color:var(--muted)} .pill{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--soft);font-size:12px}
+  .okc{color:var(--ok)} .badc{color:var(--bad)} .warnc{color:var(--warn)} .mainc{color:var(--main)}
+
+  table{width:100%;border-collapse:collapse;overflow:hidden;border-radius:14px}
+  th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle;font-size:13px}
+  th{background:#16243d;color:#cbd5e1;font-size:13px}
+  .table-wrap{overflow-x:auto}
+
+  .brand-logo-container{display:flex;align-items:center;gap:14px}
+  .brand-logo{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--main);box-shadow:0 0 15px rgba(14,165,233,0.45);background:#070d18;display:flex;align-items:center;justify-content:center;font-weight:bold;color:var(--main);font-size:20px;flex-shrink:0}
+  .brand-title{font-size:20px;font-weight:bold;color:#f8fafc}
+  .brand-subtitle{font-size:13px;color:var(--muted);margin-top:3px}
+  .avatar{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--main);background:#070d18;display:flex;align-items:center;justify-content:center;font-weight:bold;color:var(--main);flex-shrink:0}
+
+  .id-upload-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
+  @media(max-width:650px){.id-upload-grid{grid-template-columns:1fr}}
+  .id-box{background:#070d18;border:1px dashed var(--line);border-radius:14px;padding:12px;text-align:center}
+  .id-preview{width:100%;max-height:150px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid var(--line)}
+
+  .sub-tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .sub-tabs button{background:var(--soft);color:var(--text);box-shadow:none;flex:1}
+  .sub-tabs button.active{background:var(--main);color:#fff}
+
+  .accordion-header{display:flex;justify-content:space-between;align-items:center;background:var(--soft);padding:14px 18px;border-radius:14px;cursor:pointer;margin-bottom:10px;font-weight:bold;border:1px solid var(--line)}
+  .accordion-header:hover{background:#273449}
+  .accordion-content{display:none;padding:14px}
+  .accordion-content.active{display:block}
+
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+  .tabs button{background:var(--soft);color:var(--text);box-shadow:none;width:auto}
+  .tabs button.active{background:var(--main);color:#fff;box-shadow:0 4px 12px rgba(14,165,233,0.3)}
+
+  .map-box{height:300px;width:100%;border-radius:14px;border:1px solid var(--line);margin-top:10px;z-index:1;background:#070d18}
+  .map-mode-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .map-mode-btn{flex:1;min-width:140px;background:var(--soft);color:var(--text);box-shadow:none;border:1px solid var(--line)}
+  .map-mode-btn.active-pickup{background:rgba(16,185,129,0.2);border-color:var(--ok);color:var(--ok)}
+  .map-mode-btn.active-dropoff{background:rgba(239,68,68,0.2);border-color:var(--bad);color:var(--bad)}
+  .price-banner{background:#070d18;border:1px solid var(--line);border-radius:14px;padding:12px 15px;display:flex;gap:15px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:12px}
+  .dispatch-panel{background:rgba(16,185,129,0.1);border:1px solid var(--ok);border-radius:14px;padding:15px;margin-top:15px}
+
+  .perm-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:#070d18;border:1px solid var(--line);margin-bottom:8px;cursor:pointer;font-size:13px}
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999}
+  .modal-card{max-width:560px;width:100%;max-height:90vh;overflow-y:auto;background:linear-gradient(145deg,#111c30,#0d1526);border:1px solid var(--main);border-radius:20px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.7)}
+
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;border:1px solid var(--main);color:#fff;padding:11px 18px;border-radius:14px;z-index:10000;box-shadow:0 8px 24px rgba(0,0,0,0.5);font-weight:bold;max-width:92vw;text-align:center}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.space{justify-content:space-between}.hidden{display:none!important}
+  h1,h2,h3{margin:4px 0} .num{direction:ltr;unicode-bidi:embed} label.lbl{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="appRoot"></div>
+</div>
+
+<!-- نافذة تعديل الصلاحيات -->
+<div id="permModal" class="modal-backdrop hidden" onclick="if(event.target===this) closePermModal()">
+  <div class="modal-card">
+    <div class="row space" style="margin-bottom:12px;">
+      <h3 id="permModalTitle">🛡️ صلاحيات الحساب</h3>
+      <button class="ghost" onclick="closePermModal()">✖</button>
+    </div>
+    <div id="permModalBody"></div>
+  </div>
+</div>
+
+<!-- نافذة عرض صور البطاقة الشخصية -->
+<div id="idModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeIdModal()">
+  <div class="modal-card">
+    <div class="row space" style="margin-bottom:12px;">
+      <h3 id="idModalTitle">🪪 صور البطاقة الشخصية</h3>
+      <button class="ghost" onclick="closeIdModal()">✖</button>
+    </div>
+    <div id="idModalBody"></div>
+  </div>
+</div>
+
+<div id="toastBox" class="toast hidden"></div>
+
+<script>
+const STORAGE_KEY = 'atef_wahba_web_v9';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const safeImgSrc = s => (/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i.test(String(s || ''))) ? s : '';
+const money = n => (Math.round((+n || 0) * 100) / 100).toLocaleString('ar-EG', {maximumFractionDigits: 2});
+const round2 = n => Math.round((+n || 0) * 100) / 100;
+const nowISO = () => new Date().toISOString();
+
+/* Pure JS SHA-256 so PIN hashing works over both https:// and local file:// */
+function sha256Hex(str) {
+  const utf8 = unescape(encodeURIComponent(String(str)));
+  const words = [];
+  for (let i = 0; i < utf8.length; i++) {
+    words[i >> 2] |= (utf8.charCodeAt(i) & 0xff) << (24 - (i % 4) * 8);
+  }
+  const bitLen = utf8.length * 8;
+  words[bitLen >> 5] |= 0x80 << (24 - bitLen % 32);
+  words[(((bitLen + 64) >> 9) << 4) + 15] = bitLen;
+
+  const K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+
+  for (let i = 0; i < words.length; i += 16) {
+    const W = new Array(64);
+    for (let t = 0; t < 16; t++) W[t] = words[i + t] | 0;
+    for (let t = 16; t < 64; t++) {
+      const s0 = rotr(7, W[t-15]) ^ rotr(18, W[t-15]) ^ (W[t-15] >>> 3);
+      const s1 = rotr(17, W[t-2]) ^ rotr(19, W[t-2]) ^ (W[t-2] >>> 10);
+      W[t] = (W[t-16] + s0 + W[t-7] + s1) | 0;
+    }
+    let [a,b,c,d,e,f,g,h] = H;
+    for (let t = 0; t < 64; t++) {
+      const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+      const ch = (e & f) ^ ((~e) & g);
+      const temp1 = (h + S1 + ch + K[t] + W[t]) | 0;
+      const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const temp2 = (S0 + maj) | 0;
+      h = g; g = f; f = e; e = (d + temp1) | 0;
+      d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+    }
+    H = [(H[0]+a)|0,(H[1]+b)|0,(H[2]+c)|0,(H[3]+d)|0,(H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+h)|0];
+  }
+  return H.map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
+}
+function hashPin(raw) { const t = String(raw || '').trim(); return t ? sha256Hex(t) : ''; }
+function verifyPin(entered, storedHash) {
+  if (!storedHash) return true;
+  const h = hashPin(entered);
+  if (h.length !== storedHash.length) return false;
+  let diff = 0;
+  for (let i = 0; i < h.length; i++) diff |= h.charCodeAt(i) ^ storedHash.charCodeAt(i);
+  return diff === 0;
+}
+
+function showToast(msg) {
+  const el = $('toastBox');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+}
+
+const DEFAULT_PERMS = {
+  employee: { canCreateOrder: true, canDispatchWa: true, canViewCommission: true, canViewCustomers: true, canCancelOwnOrder: false },
+  driver: { canAcceptOrder: true, canRejectOrder: true, canMarkDelivered: true, canViewEarnings: true, canSeeCustomerPhone: true, canUseWhatsApp: true },
+  customer: { canPlaceOrder: true, canNegotiatePrice: true, canUseMap: true, canViewHistory: true }
+};
+
+const PERM_LABELS = {
+  employee: {
+    canCreateOrder: 'إنشاء طلبات توصيل جديدة',
+    canDispatchWa: 'إرسال الطلبات عبر واتساب للمالك والسائقين',
+    canViewCommission: 'الاطلاع على العمولات والأرباح (25%)',
+    canViewCustomers: 'رؤية أرقام هواتف العملاء',
+    canCancelOwnOrder: 'إلغاء طلباته قيد الانتظار'
+  },
+  driver: {
+    canAcceptOrder: 'الموافقة وقبول الطلبات المتاحة',
+    canRejectOrder: 'رفض الطلبات',
+    canMarkDelivered: 'تغيير حالة الطلب إلى (تم التسليم)',
+    canViewEarnings: 'رؤية الأجرة الإجمالية وحصته (50%)',
+    canSeeCustomerPhone: 'رؤية رقم هاتف العميل',
+    canUseWhatsApp: 'مراسلة المالك والعميل عبر واتساب'
+  },
+  customer: {
+    canPlaceOrder: 'السماح بإرسال طلبات توصيل جديدة',
+    canNegotiatePrice: 'اقتراح سعر ومفاوضة الأجرة',
+    canUseMap: 'استخدام الخريطة التفاعلية و GPS',
+    canViewHistory: 'الاستعلام عن طلباته السابقة'
+  }
+};
+
+function ensureDefaults(s) {
+  if (!s.customers) s.customers = [];
+  if (!s.employees) s.employees = [];
+  if (!s.drivers) s.drivers = [];
+  if (!s.orders) s.orders = [];
+  if (!s.seq) s.seq = 1;
+  if (!s.settings) s.settings = {};
+  if (!s.settings.ownerUser) s.settings.ownerUser = 'atef';
+  if (!s.settings.ownerPinHash) s.settings.ownerPinHash = hashPin('8080');
+  if (!s.settings.ownerPhone) s.settings.ownerPhone = '201274823330';
+  if (!s.settings.baseFare && s.settings.baseFare !== 0) s.settings.baseFare = 10;
+  if (!s.settings.perKmFare && s.settings.perKmFare !== 0) s.settings.perKmFare = 5;
+  if (!s.settings.appLogo) s.settings.appLogo = '';
+  if (!s.settings.roleDefaults) s.settings.roleDefaults = JSON.parse(JSON.stringify(DEFAULT_PERMS));
+  else {
+    s.settings.roleDefaults.employee = Object.assign({}, DEFAULT_PERMS.employee, s.settings.roleDefaults.employee);
+    s.settings.roleDefaults.driver = Object.assign({}, DEFAULT_PERMS.driver, s.settings.roleDefaults.driver);
+    s.settings.roleDefaults.customer = Object.assign({}, DEFAULT_PERMS.customer, s.settings.roleDefaults.customer);
+  }
+  return s;
+}
+
+function loadState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (raw && raw.settings) return ensureDefaults(raw);
+  } catch (e) {}
+  return ensureDefaults({
+    seq: 1,
+    settings: { ownerUser: 'atef', ownerPinHash: hashPin('8080'), ownerPhone: '201274823330', baseFare: 10, perKmFare: 5, appLogo: '' },
+    customers: [], employees: [], drivers: [], orders: []
+  });
+}
+
+let state = loadState();
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+/* Navigation / Portal state (Zero Google Sign-In) */
+let portalView = JSON.parse(sessionStorage.getItem('atef_portal_view') || '{"portal":"gateway","userId":null,"ownerAuth":false}');
+let ownerTab = 'dashboard';
+let custAuthTab = 'register';
+let empAuthTab = 'login';
+let drvAuthTab = 'login';
+
+/* Temporary upload buffers for National ID & Avatars */
+let tempUploads = {
+  custFront: '', custBack: '',
+  empPhoto: '', empFront: '', empBack: '',
+  drvPhoto: '', drvFront: '', drvBack: '',
+  admCustFront: '', admCustBack: '',
+  admEmpPhoto: '', admEmpFront: '', admEmpBack: '',
+  admDrvPhoto: '', admDrvFront: '', admDrvBack: ''
+};
+
+let activeMap = { instance: null, mode: 'pickup', pickup: null, dropoff: null, pickupMarker: null, dropoffMarker: null, routeLayer: null, distanceKm: 0, durationMin: 0, prefix: '' };
+
+function savePortalView() { sessionStorage.setItem('atef_portal_view', JSON.stringify(portalView)); }
+function openPortal(portal, userId = null, ownerAuth = false) {
+  portalView = { portal, userId, ownerAuth };
+  savePortalView();
+  render();
+}
+
+function normPhone(p) {
+  const d = String(p || '').replace(/\D/g, '');
+  if (/^201\d{9}$/.test(d)) return d;
+  if (/^01\d{9}$/.test(d)) return '20' + d.slice(1);
+  return d;
+}
+function isValidEgyptianPhone(p) { return /^201\d{9}$/.test(normPhone(p)); }
+const waUrl = (phone, text) => `https://wa.me/${normPhone(phone)}?text=${encodeURIComponent(text)}`;
+const openWa = (phone, text) => window.open(waUrl(phone, text), '_blank', 'noopener');
+const emp = id => state.employees.find(e => e.id === id);
+const drv = id => state.drivers.find(d => d.id === id);
+const cust = id => state.customers.find(c => c.id === id);
+const getEmpPerms = e => Object.assign({}, state.settings.roleDefaults.employee, e?.perms || {});
+const getDrvPerms = d => Object.assign({}, state.settings.roleDefaults.driver, d?.perms || {});
+const getCustPerms = c => Object.assign({}, state.settings.roleDefaults.customer, c?.perms || {});
+
+function calc(distanceKm) {
+  const s = state.settings, km = Math.max(0, +distanceKm || 0);
+  const total = round2((+s.baseFare || 10) + ((+s.perKmFare || 5) * km));
+  return { total, driverShare: round2(total * 0.50), employeeShare: round2(total * 0.25), ownerShare: round2(total * 0.25) };
+}
+
+function logoHtml(sizePx = 60) {
+  const src = safeImgSrc(state.settings.appLogo);
+  if (src) return `<img src="${src}" class="brand-logo" style="width:${sizePx}px;height:${sizePx}px;" alt="شعار المكتب">`;
+  return `<div class="brand-logo" style="width:${sizePx}px;height:${sizePx}px;">ع و</div>`;
+}
+
+function avatarHtml(photo, fallbackChar = '؟') {
+  const src = safeImgSrc(photo);
+  if (src) return `<img src="${src}" class="avatar" alt="صورة">`;
+  return `<div class="avatar">${esc(String(fallbackChar || '؟').charAt(0))}</div>`;
+}
+
+function resizeImageFile(file, maxSize, cb) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      let w = img.width, h = img.height;
+      if (w > h && w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; }
+      else if (h >= w && h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      cb(canvas.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => showToast('تعذر قراءة ملف الصورة');
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleIdUpload(inputEl, tempKey, previewImgId) {
+  if (!inputEl.files || !inputEl.files[0]) return;
+  resizeImageFile(inputEl.files[0], 640, dataUrl => {
+    tempUploads[tempKey] = dataUrl;
+    const prev = $(previewImgId);
+    if (prev) { prev.src = dataUrl; prev.classList.remove('hidden'); }
+    showToast('تم تجهيز الصورة بنجاح');
+  });
+}
+
+function idCardPickerMarkup(frontKey, backKey, prefixId, existingFront = '', existingBack = '') {
+  const fSrc = safeImgSrc(tempUploads[frontKey] || existingFront);
+  const bSrc = safeImgSrc(tempUploads[backKey] || existingBack);
+  return `
+    <div style="margin-top:12px;">
+      <label class="lbl">🪪 صور البطاقة الشخصية (الوجه والظهر)</label>
+      <div class="id-upload-grid">
+        <div class="id-box">
+          <div style="font-weight:bold;margin-bottom:6px;">وجه البطاقة الأمامي</div>
+          <input type="file" accept="image/*" onchange="handleIdUpload(this, '${frontKey}', '${prefixId}_frontPrev')">
+          <img id="${prefixId}_frontPrev" src="${fSrc}" class="id-preview ${fSrc ? '' : 'hidden'}" alt="وجه البطاقة">
+        </div>
+        <div class="id-box">
+          <div style="font-weight:bold;margin-bottom:6px;">ظهر البطاقة الخلفي</div>
+          <input type="file" accept="image/*" onchange="handleIdUpload(this, '${backKey}', '${prefixId}_backPrev')">
+          <img id="${prefixId}_backPrev" src="${bSrc}" class="id-preview ${bSrc ? '' : 'hidden'}" alt="ظهر البطاقة">
+        </div>
+      </div>
+    </div>`;
+}
+
+function showIdModal(title, frontBase64, backBase64) {
+  $('idModalTitle').textContent = `🪪 بطاقة: ${title}`;
+  const f = safeImgSrc(frontBase64), b = safeImgSrc(backBase64);
+  $('idModalBody').innerHTML = `
+    <div class="id-upload-grid">
+      <div class="id-box">
+        <div style="font-weight:bold;margin-bottom:8px;">الوجه الأمامي</div>
+        ${f ? `<img src="${f}" style="width:100%;border-radius:10px;" alt="الوجه الأمامي">` : '<p class="muted">غير مرفوع</p>'}
+      </div>
+      <div class="id-box">
+        <div style="font-weight:bold;margin-bottom:8px;">الظهر الخلفي</div>
+        ${b ? `<img src="${b}" style="width:100%;border-radius:10px;" alt="الظهر الخلفي">` : '<p class="muted">غير مرفوع</p>'}
+      </div>
+    </div>`;
+  $('idModal').classList.remove('hidden');
+}
+function closeIdModal() { $('idModal').classList.add('hidden'); }
+
+function portalTopBar(title, subtitle, extraBtnHtml = '') {
+  return `
+    <div class="card row space" style="background:linear-gradient(145deg,#16243d,#111c30)">
+      <div class="brand-logo-container">
+        ${logoHtml(56)}
+        <div>
+          <div class="brand-title">${esc(title)}</div>
+          <div class="brand-subtitle">${esc(subtitle)}</div>
+        </div>
+      </div>
+      <div class="row">
+        ${extraBtnHtml}
+        <button class="ghost" onclick="openPortal('gateway')">🏠 البوابة الرئيسية</button>
+      </div>
+    </div>`;
+}
+
+/* ================== البوابة الرئيسية (بدون تسجيل دخول جوجل) ================== */
+function renderGateway() {
+  $('appRoot').innerHTML = `
+    <div class="card" style="text-align:center;padding:24px;">
+      <div style="display:flex;justify-content:center;margin-bottom:12px;">${logoHtml(84)}</div>
+      <h1>مكتب عاطف وهبة للخدمات العامة</h1>
+      <p class="muted">نظام التوصيل الذكي وحساب المسافات — اختر بوابتك المستقلة للتسجيل أو الدخول</p>
+      <div class="row" style="justify-content:center;margin-top:10px;">
+        <span class="pill okc">العملاء: ${state.customers.length}</span>
+        <span class="pill mainc">الموظفون: ${state.employees.length}</span>
+        <span class="pill warnc">السائقون: ${state.drivers.length}</span>
+        <span class="pill">الطلبات: ${state.orders.length}</span>
+      </div>
+    </div>
+
+    <div class="portal-grid">
+      <div class="portal-card" onclick="openPortal('customer')">
+        <div>
+          <div class="row space"><h3>🛍️ بوابة العملاء</h3><span class="pill okc">مستقلة</span></div>
+          <p class="muted">تسجيل بيانات العميل ورقم الهاتف المحمول وصور البطاقة الشخصية، وطلب توصيل عبر الخريطة الدقيقة.</p>
+        </div>
+        <button class="ok" type="button">فتح صفحة العملاء ⟵</button>
+      </div>
+
+      <div class="portal-card" onclick="openPortal('employee')">
+        <div>
+          <div class="row space"><h3>👔 بوابة الموظفين</h3><span class="pill mainc">مستقلة</span></div>
+          <p class="muted">تسجيل الموظف ببياناته ورقم هاتفه وصور البطاقة الشخصية، وإدارة طلبات العملاء والعمولات (25%).</p>
+        </div>
+        <button type="button">فتح صفحة الموظفين ⟵</button>
+      </div>
+
+      <div class="portal-card" onclick="openPortal('driver')">
+        <div>
+          <div class="row space"><h3>🛵 بوابة السائقين</h3><span class="pill warnc">مستقلة</span></div>
+          <p class="muted">تسجيل السائق برقم الهاتف والمركبة وصور البطاقة الشخصية، وقبول وتوصيل الطلبات ومتابعة الأرباح (50%).</p>
+        </div>
+        <button class="warn" type="button">فتح صفحة السائقين ⟵</button>
+      </div>
+
+      <div class="portal-card" onclick="openPortal('owner')">
+        <div>
+          <div class="row space"><h3>🔐 بوابة الإدارة العامة (المالك)</h3><span class="pill">لوحة التحكم</span></div>
+          <p class="muted">دخول المالك المباشر لإدارة العملاء والموظفين والسائقين ومعاينة البطاقات الشخصية والطلبات والصلاحيات.</p>
+        </div>
+        <button class="accent" type="button">فتح دخول الإدارة ⟵</button>
+      </div>
+    </div>
+
+    <div class="card row space">
+      <div>
+        <b>✨ بيانات تجريبية سريعة للتجربة</b>
+        <div class="muted" style="font-size:12px;">إضافة عميل وموظف وسائق وطلب افتراضي لتجربة جميع البوابات فوراً</div>
+      </div>
+      <button class="accent" onclick="seedDemo()">تعبئة بيانات تجريبية</button>
+    </div>`;
+}
+
+/* ================== بوابة العملاء المستقلة ================== */
+function renderCustomerPortal() {
+  const currentCust = portalView.userId ? cust(portalView.userId) : null;
+  if (!currentCust) {
+    $('appRoot').innerHTML = `
+      ${portalTopBar('بوابة العملاء المستقلة', 'تسجيل بيانات العميل وصور البطاقة الشخصية وطلب التوصيل')}
+      <div class="card" style="max-width:720px;margin:16px auto;">
+        <div class="sub-tabs">
+          <button class="${custAuthTab==='register'?'active':''}" onclick="custAuthTab='register';renderCustomerPortal()">📝 تسجيل عميل جديد</button>
+          <button class="${custAuthTab==='login'?'active':''}" onclick="custAuthTab='login';renderCustomerPortal()">🔑 دخول عميل مسجل</button>
+        </div>
+        ${custAuthTab === 'register' ? `
+          <h3>📝 تسجيل بيانات العميل</h3>
+          <div class="grid g2" style="margin-top:10px;">
+            <div><label class="lbl">الاسم الكامل *</label><input id="crName" placeholder="اسم العميل ثلاثي"></div>
+            <div><label class="lbl">رقم الهاتف المحمول *</label><input id="crPhone" class="num" placeholder="01xxxxxxxxx"></div>
+            <div><label class="lbl">العنوان بالتفصيل *</label><input id="crAddr" placeholder="المنطقة / الشارع / علامة مميزة"></div>
+            <div><label class="lbl">رمز دخول اختياري (PIN)</label><input id="crPin" type="password" placeholder="اختياري لحماية الحساب"></div>
+          </div>
+          ${idCardPickerMarkup('custFront', 'custBack', 'custReg')}
+          <div style="margin-top:16px;"><button class="ok" style="width:100%;" onclick="registerCustomerSelf()">✅ تسجيل العميل والدخول للبوابة</button></div>
+        ` : `
+          <h3>🔑 دخول عميل مسجل</h3>
+          <div class="grid g2" style="margin-top:10px;">
+            <div><label class="lbl">رقم الهاتف المحمول</label><input id="clPhone" class="num" placeholder="01xxxxxxxxx"></div>
+            <div><label class="lbl">رمز الدخول (إن وُجد)</label><input id="clPin" type="password" placeholder="اتركه فارغاً إذا لم تحدد رمزاً"></div>
+          </div>
+          <div style="margin-top:16px;"><button style="width:100%;" onclick="loginCustomerSelf()">دخول إلى حساب العميل</button></div>
+        `}
+      </div>`;
+    return;
+  }
+
+  const perms = getCustPerms(currentCust);
+  const myOrders = state.orders.filter(o => o.customerId === currentCust.id || o.customerPhone === currentCust.phone);
+  const hasId = Boolean(currentCust.idFront && currentCust.idBack);
+
+  $('appRoot').innerHTML = `
+    ${portalTopBar(`مرحباً ${currentCust.name}`, `عميل | ${currentCust.phone}`, `<button class="bad" onclick="openPortal('customer', null)">خروج الحساب</button>`)}
+    <div class="card row space">
+      <div>
+        <b>🪪 حالة البطاقة الشخصية:</b> ${hasId ? '<span class="okc">مرفوعة (وجه وظهر)</span>' : '<span class="warnc">ناقصة</span>'}
+        <div class="muted" style="font-size:12px;">العنوان: ${esc(currentCust.address || '-')}</div>
+      </div>
+      <div class="row">
+        <button class="ghost" onclick="showIdModal('${esc(currentCust.name)}', '${esc(currentCust.idFront||'')}', '${esc(currentCust.idBack||'')}')">معاينة البطاقة</button>
+      </div>
+    </div>
+
+    ${!currentCust.active || !perms.canPlaceOrder ? `
+      <div class="card" style="border-color:var(--bad);"><b class="badc">⛔ صلاحية إرسال الطلبات موقوفة من الإدارة.</b></div>
+    ` : `
+      <div class="card">
+        <h3>📦 طلب توصيل جديد</h3>
+        ${perms.canUseMap ? `<div id="custMapBox" style="margin-top:10px;"></div>` : `
+          <div class="grid g3" style="margin-top:10px;">
+            <div><label class="lbl">من (الانطلاق)</label><input id="cManFrom" placeholder="منطقة الانطلاق"></div>
+            <div><label class="lbl">إلى (الوصول)</label><input id="cManTo" placeholder="الوجهة"></div>
+            <div><label class="lbl">المسافة (كم)</label><input id="cManDist" type="number" step="0.1" value="0"></div>
+          </div>`}
+        <div class="grid g2" style="margin-top:12px;">
+          ${perms.canNegotiatePrice ? `<div><label class="lbl">السعر المقترح منك (اختياري)</label><input id="cOffer" type="number" placeholder="اتركه فارغاً للسعر العادل"></div>` : '<div></div>'}
+          <div><label class="lbl">ملاحظات الشحنة</label><input id="cNotes" placeholder="تفاصيل إضافية للمشوار"></div>
+        </div>
+        <div style="margin-top:14px;"><button class="ok" style="width:100%;" onclick="submitCustomerPortalOrder()">📲 تسجيل الطلب وإرسال للمالك واتساب</button></div>
+      </div>
+    `}
+
+    ${perms.canViewHistory ? `
+      <div class="card">
+        <h3>📋 طلباتك السابقة (${myOrders.length})</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>من ⟵ إلى</th><th>المسافة</th><th>الأجرة</th><th>الحالة</th></tr></thead>
+            <tbody>
+              ${myOrders.map(o => `<tr>
+                <td>#${o.id}</td>
+                <td>${esc(o.from)} ⟵ ${esc(o.to)}</td>
+                <td>${o.distanceKm} كم</td>
+                <td class="okc">${money(o.total)} ج.م</td>
+                <td><span class="pill">${esc(o.negotiationStatus)}</span></td>
+              </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">لا توجد طلبات سابقة</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>` : ''}`;
+
+  if (currentCust.active && perms.canPlaceOrder && perms.canUseMap) {
+    setTimeout(() => initMapPicker('custMapBox', 'cMap', false), 40);
+  }
+}
+
+function registerCustomerSelf() {
+  const name = $('crName').value.trim();
+  const rawPhone = $('crPhone').value.trim();
+  const address = $('crAddr').value.trim();
+  const pin = $('crPin').value.trim();
+  if (!name) return showToast('أدخل اسم العميل الكامل');
+  if (!isValidEgyptianPhone(rawPhone)) return showToast('أدخل رقم هاتف مصري صحيح (01xxxxxxxxx)');
+  const phone = normPhone(rawPhone);
+  let existing = state.customers.find(c => c.phone === phone);
+  if (existing) {
+    existing.name = name;
+    existing.address = address || existing.address;
+    if (pin) existing.pinHash = hashPin(pin);
+    if (tempUploads.custFront) existing.idFront = tempUploads.custFront;
+    if (tempUploads.custBack) existing.idBack = tempUploads.custBack;
+  } else {
+    existing = {
+      id: Date.now(), name, phone, address, pinHash: hashPin(pin),
+      idFront: tempUploads.custFront, idBack: tempUploads.custBack,
+      active: true, createdAt: nowISO()
+    };
+    state.customers.unshift(existing);
+  }
+  tempUploads.custFront = ''; tempUploads.custBack = '';
+  save();
+  showToast('تم تسجيل العميل بنجاح');
+  openPortal('customer', existing.id);
+}
+
+function loginCustomerSelf() {
+  const phone = normPhone($('clPhone').value);
+  const pin = $('clPin').value;
+  if (!isValidEgyptianPhone(phone)) return showToast('أدخل رقم هاتف مصري صحيح');
+  const c = state.customers.find(x => x.phone === phone);
+  if (!c) return showToast('رقم الهاتف غير مسجل كعميل');
+  if (!verifyPin(pin, c.pinHash)) return showToast('رمز الدخول غير صحيح');
+  openPortal('customer', c.id);
+}
+
+function submitCustomerPortalOrder() {
+  const cObj = cust(portalView.userId);
+  if (!cObj) return;
+  const cp = getCustPerms(cObj);
+  const mapData = cp.canUseMap ? readMapOrderData() : {
+    from: $('cManFrom').value.trim(), to: $('cManTo').value.trim(),
+    distanceKm: +($('cManDist').value || 0), pickupCoords: '', dropoffCoords: ''
+  };
+  if (!mapData.from || !mapData.to || mapData.distanceKm <= 0) return showToast('حدد نقطة الانطلاق والوصول والمسافة');
+  const offer = cp.canNegotiatePrice ? (+($('cOffer')?.value || 0)) : 0;
+  const notes = ($('cNotes')?.value || '').trim();
+  const calcRes = calc(mapData.distanceKm);
+  const order = {
+    id: state.seq++, source: 'customer', customerId: cObj.id,
+    customerName: cObj.name, customerPhone: cObj.phone, customerAddress: cObj.address,
+    employeeId: null, driverId: null, from: mapData.from, to: mapData.to,
+    pickupCoords: mapData.pickupCoords, dropoffCoords: mapData.dropoffCoords,
+    distanceKm: mapData.distanceKm, customerOffer: offer || calcRes.total, fairPrice: calcRes.total,
+    notes, negotiationStatus: 'طلب عميل جديد', status: 'pending', createdAt: nowISO(), ...calcRes
+  };
+  state.orders.unshift(order);
+  save();
+  showToast(`تم تسجيل الطلب #${order.id}`);
+  openWa(state.settings.ownerPhone, `🛍️ *طلب توصيل جديد (#${order.id})*\n👤 العميل: ${order.customerName}\n📞 الهاتف: ${order.customerPhone}\n🟢 من: ${order.from}\n🔴 إلى: ${order.to}\n🛣️ المسافة: ${order.distanceKm} كم\n💰 السعر العادل: ${money(order.fairPrice)} ج.م`);
+  renderCustomerPortal();
+}
+
+/* ================== بوابة الموظفين المستقلة ================== */
+function renderEmployeePortal() {
+  const currentEmp = portalView.userId ? emp(portalView.userId) : null;
+  if (!currentEmp) {
+    $('appRoot').innerHTML = `
+      ${portalTopBar('بوابة الموظفين المستقلة', 'تسجيل بيانات الموظف وصور البطاقة الشخصية أو الدخول للحساب')}
+      <div class="card" style="max-width:740px;margin:16px auto;">
+        <div class="sub-tabs">
+          <button class="${empAuthTab==='login'?'active':''}" onclick="empAuthTab='login';renderEmployeePortal()">🔑 دخول موظف مسجل</button>
+          <button class="${empAuthTab==='register'?'active':''}" onclick="empAuthTab='register';renderEmployeePortal()">📝 تسجيل موظف جديد</button>
+        </div>
+        ${empAuthTab === 'login' ? `
+          <h3>🔑 دخول الموظف</h3>
+          <div class="grid g2" style="margin-top:10px;">
+            <div><label class="lbl">رقم الهاتف المحمول</label><input id="elPhone" class="num" placeholder="01xxxxxxxxx"></div>
+            <div><label class="lbl">رمز الدخول (PIN)</label><input id="elPin" type="password" placeholder="اتركه فارغاً إذا لا يوجد رمز"></div>
+          </div>
+          <div style="margin-top:14px;"><button style="width:100%;" onclick="loginEmployeeSelf()">دخول لبوابة الموظف</button></div>
+        ` : `
+          <h3>📝 تسجيل موظف جديد</h3>
+          <div class="grid g2" style="margin-top:10px;">
+            <div><label class="lbl">الاسم الكامل *</label><input id="erName" placeholder="اسم الموظف"></div>
+            <div><label class="lbl">رقم الهاتف المحمول *</label><input id="erPhone" class="num" placeholder="01xxxxxxxxx"></div>
+            <div><label class="lbl">العنوان بالتفصيل</label><input id="erAddr" placeholder="العنوان"></div>
+            <div><label class="lbl">الوظيفة / الملاحظات</label><input id="erNotes" placeholder="مثال: موظف استقبال طلبات"></div>
+            <div><label class="lbl">رمز دخول اختياري (PIN)</label><input id="erPin" type="password" placeholder="رمز حماية الحساب"></div>
+            <div><label class="lbl">الصورة الشخصية</label><input type="file" accept="image/*" onchange="handleIdUpload(this, 'empPhoto', 'empSelfPhotoPrev')"><img id="empSelfPhotoPrev" class="id-preview hidden" alt="الصورة الشخصية"></div>
+          </div>
+          ${idCardPickerMarkup('empFront', 'empBack', 'empReg')}
+          <div style="margin-top:16px;"><button class="ok" style="width:100%;" onclick="registerEmployeeSelf()">✅ تسجيل الموظف والدخول</button></div>
+        `}
+      </div>`;
+    return;
+  }
+
+  const p = getEmpPerms(currentEmp);
+  const myOrders = state.orders.filter(o => o.employeeId === currentEmp.id);
+  const activeDrvs = state.drivers.filter(d => d.active);
+  const totalComm = myOrders.filter(o => o.status !== 'cancelled' && o.status !== 'rejected').reduce((a, o) => a + (+o.employeeShare || 0), 0);
+
+  $('appRoot').innerHTML = `
+    ${portalTopBar(`أهلاً ${currentEmp.name}`, `موظف | ${currentEmp.phone}`, `<button class="bad" onclick="openPortal('employee', null)">خروج الحساب</button>`)}
+    <div class="card row space">
+      <div class="row">
+        ${avatarHtml(currentEmp.photo, currentEmp.name)}
+        <div>
+          <b>${esc(currentEmp.name)}</b> <span class="pill">${currentEmp.idFront && currentEmp.idBack ? '🪪 البطاقة مرفوعة' : '🪪 بدون بطاقة'}</span>
+          <div class="muted" style="font-size:12px;">${esc(currentEmp.address || '-')}</div>
+        </div>
+      </div>
+      <div class="row">
+        ${p.canViewCommission ? `<div><div class="muted" style="font-size:11px;">إجمالي عمولتك (25%)</div><b class="okc" style="font-size:18px;">${money(totalComm)} ج.م</b></div>` : ''}
+        <button class="ghost" onclick="showIdModal('${esc(currentEmp.name)}', '${esc(currentEmp.idFront||'')}', '${esc(currentEmp.idBack||'')}')">معاينة البطاقة</button>
+      </div>
+    </div>
+
+    ${p.canCreateOrder ? `
+      <div class="card">
+        <h3>➕ تسجيل طلب توصيل جديد</h3>
+        <div class="grid g3" style="margin-top:10px;">
+          <div><label class="lbl">اسم العميل</label><input id="eCustName" placeholder="اسم العميل"></div>
+          <div><label class="lbl">هاتف العميل</label><input id="eCustPhone" class="num" placeholder="01xxxxxxxxx"></div>
+          <div><label class="lbl">تعيين سائق</label>
+            <select id="eDrvSelect"><option value="">إتاحة لجميع السائقين</option>${activeDrvs.map(d => `<option value="${d.id}">${esc(d.name)} (${esc(d.car || 'عادي')})</option>`).join('')}</select>
+          </div>
+        </div>
+        <div id="empMapBox" style="margin-top:10px;"></div>
+        <div class="grid g2" style="margin-top:12px;">
+          <div><label class="lbl">عرض السعر (اختياري)</label><input id="eOffer" type="number" placeholder="السعر المقترح"></div>
+          <div style="display:flex;align-items:flex-end;"><button class="ok" style="width:100%;" onclick="submitEmployeePortalOrder()">🚀 تسجيل الطلب</button></div>
+        </div>
+      </div>` : `<div class="card"><b class="warnc">⚠️ صلاحية إنشاء الطلبات غير مفعلة لحسابك.</b></div>`}
+
+    <div class="card">
+      <h3>📦 طلبات التوصيل الخاصة بك (${myOrders.length})</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>العميل</th><th>السائق</th><th>من ⟵ إلى</th><th>الإجمالي</th>${p.canViewCommission ? '<th>عمولتك (25%)</th>' : ''}<th>الحالة</th><th>إجراءات</th></tr></thead>
+          <tbody>
+            ${myOrders.map(o => {
+              const d = drv(o.driverId);
+              return `<tr>
+                <td>#${o.id}</td>
+                <td>${esc(o.customerName)} ${p.canViewCustomers && o.customerPhone ? `<br><small class="muted num">${esc(o.customerPhone)}</small>` : ''}</td>
+                <td>${esc(d?.name || 'متاح للسائقين')}</td>
+                <td>${esc(o.from)} ⟵ ${esc(o.to)}<br><small class="okc">${o.distanceKm} كم</small></td>
+                <td>${money(o.total)} ج.م</td>
+                ${p.canViewCommission ? `<td class="okc"><b>${money(o.employeeShare)} ج.م</b></td>` : ''}
+                <td><span class="pill">${esc(o.negotiationStatus)}</span></td>
+                <td><div class="row">
+                  ${p.canDispatchWa ? `<button class="warn" onclick="dispatchOrderWa(${o.id}, 'owner')">📲 للمالك</button>${d ? `<button class="ghost" onclick="dispatchOrderWa(${o.id}, 'driver')">🛵 للسائق</button>` : ''}` : ''}
+                  ${p.canCancelOwnOrder && o.status === 'pending' ? `<button class="bad" onclick="cancelEmpOrder(${o.id})">إلغاء</button>` : ''}
+                </div></td>
+              </tr>`;
+            }).join('') || '<tr><td colspan="8" style="text-align:center;">لا توجد طلبات مسجلة</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+
+  if (p.canCreateOrder) setTimeout(() => initMapPicker('empMapBox', 'eMap', p.canViewCommission), 40);
+}
+
+function registerEmployeeSelf() {
+  const name = $('erName').value.trim(), rawPhone = $('erPhone').value.trim();
+  const address = $('erAddr').value.trim(), notes = $('erNotes').value.trim(), pin = $('erPin').value.trim();
+  if (!name) return showToast('أدخل اسم الموظف');
+  if (!isValidEgyptianPhone(rawPhone)) return showToast('أدخل رقم هاتف مصري صحيح');
+  const phone = normPhone(rawPhone);
+  if (state.employees.some(e => e.phone === phone)) return showToast('رقم الهاتف مسجل بالفعل كموظف');
+  const newEmp = {
+    id: Date.now(), name, phone, address, notes, pinHash: hashPin(pin),
+    photo: tempUploads.empPhoto, idFront: tempUploads.empFront, idBack: tempUploads.empBack,
+    active: true, createdAt: nowISO()
+  };
+  tempUploads.empPhoto = ''; tempUploads.empFront = ''; tempUploads.empBack = '';
+  state.employees.unshift(newEmp);
+  save();
+  showToast('تم تسجيل الموظف بنجاح');
+  openPortal('employee', newEmp.id);
+}
+
+function loginEmployeeSelf() {
+  const phone = normPhone($('elPhone').value), pin = $('elPin').value;
+  if (!isValidEgyptianPhone(phone)) return showToast('أدخل رقم هاتف مصري صحيح');
+  const e = state.employees.find(x => x.phone === phone);
+  if (!e) return showToast('لم يتم العثور على موظف بهذا الرقم');
+  if (!e.active) return showToast('هذا الحساب موقوف حالياً');
+  if (!verifyPin(pin, e.pinHash)) return showToast('رمز الدخول غير صحيح');
+  openPortal('employee', e.id);
+}
+
+function submitEmployeePortalOrder() {
+  const e = emp(portalView.userId);
+  if (!e) return;
+  const custName = $('eCustName').value.trim() || 'عميل', custPhone = normPhone($('eCustPhone').value);
+  const driverId = +($('eDrvSelect').value) || null, offer = +($('eOffer').value || 0);
+  const mapData = readMapOrderData();
+  if (!mapData.from || !mapData.to || mapData.distanceKm <= 0) return showToast('حدد الانطلاق والوصول والمسافة');
+  const c = calc(mapData.distanceKm);
+  const order = {
+    id: state.seq++, source: 'employee', employeeId: e.id, driverId, customerName: custName, customerPhone: custPhone,
+    from: mapData.from, to: mapData.to, pickupCoords: mapData.pickupCoords, dropoffCoords: mapData.dropoffCoords,
+    distanceKm: mapData.distanceKm, customerOffer: offer || c.total, fairPrice: c.total,
+    negotiationStatus: 'بانتظار السائق', status: 'pending', createdAt: nowISO(), ...c
+  };
+  state.orders.unshift(order);
+  save();
+  showToast(`تم تسجيل الطلب #${order.id}`);
+  renderEmployeePortal();
+}
+
+function cancelEmpOrder(orderId) {
+  const o = state.orders.find(x => x.id === orderId && x.employeeId === portalView.userId);
+  if (o) { o.status = 'cancelled'; o.negotiationStatus = 'ملغي من الموظف'; save(); renderEmployeePortal(); }
+}
+
+/* ================== بوابة السائقين المستقلة ================== */
+function renderDriverPortal() {
+  const currentDrv = portalView.userId ? drv(portalView.userId) : null;
+  if (!currentDrv) {
+    $('appRoot').innerHTML = `
+      ${portalTopBar('بوابة السائقين المستقلة', 'تسجيل بيانات السائق والمركبة وصور البطاقة الشخصية أو الدخول')}
+      <div class="card" style="max-width:740px;margin:16px auto;">
+        <div class="sub-tabs">
+          <button class="${drvAuthTab==='login'?'active':''}" onclick="drvAuthTab='login';renderDriverPortal()">🔑 دخول سائق مسجل</button>
+          <button class="${drvAuthTab==='register'?'active':''}" onclick="drvAuthTab='register';renderDriverPortal()">📝 تسجيل سائق جديد</button>
+        </div>
+        ${drvAuthTab === 'login' ? `
+          <h3>🔑 دخول الكابتن</h3>
+          <div class="grid g2" style="margin-top:10px;">
+            <div><label class="lbl">رقم الهاتف المحمول</label><input id="dlPhone" class="num" placeholder="01xxxxxxxxx"></div>
+            <div><label class="lbl">رمز الدخول (PIN)</label><input id="dlPin" type="password" placeholder="اتركه فارغاً إذا لا يوجد رمز"></div>
+          </div>
+          <div style="margin-top:14px;"><button class="warn" style="width:100%;" onclick="loginDriverSelf()">دخول لبوابة السائق</button></div>
+        ` : `
+          <h3>📝 تسجيل سائق جديد</h3>
+          <div class="grid g2" style="margin-top:10px;">
+            <div><label class="lbl">الاسم الكامل *</label><input id="drName" placeholder="اسم السائق"></div>
+            <div><label class="lbl">رقم الهاتف المحمول *</label><input id="drPhone" class="num" placeholder="01xxxxxxxxx"></div>
+            <div><label class="lbl">وسيلة النقل *</label><input id="drCar" placeholder="موتوسيكل / سكوتر / سيارة"></div>
+            <div><label class="lbl">العنوان بالتفصيل</label><input id="drAddr" placeholder="العنوان"></div>
+            <div><label class="lbl">رمز دخول اختياري (PIN)</label><input id="drPin" type="password" placeholder="رمز حماية الحساب"></div>
+            <div><label class="lbl">الصورة الشخصية</label><input type="file" accept="image/*" onchange="handleIdUpload(this, 'drvPhoto', 'drvSelfPhotoPrev')"><img id="drvSelfPhotoPrev" class="id-preview hidden" alt="الصورة الشخصية"></div>
+          </div>
+          ${idCardPickerMarkup('drvFront', 'drvBack', 'drvReg')}
+          <div style="margin-top:16px;"><button class="ok" style="width:100%;" onclick="registerDriverSelf()">✅ تسجيل السائق والدخول</button></div>
+        `}
+      </div>`;
+    return;
+  }
+
+  const p = getDrvPerms(currentDrv);
+  const myOrders = state.orders.filter(o => o.driverId === currentDrv.id || (o.source === 'employee' && !o.driverId && o.status === 'pending'));
+  const totalEarned = myOrders.filter(o => o.driverId === currentDrv.id && o.status !== 'cancelled' && o.status !== 'rejected').reduce((a, o) => a + (+o.driverShare || 0), 0);
+
+  $('appRoot').innerHTML = `
+    ${portalTopBar(`كابتن ${currentDrv.name}`, `${currentDrv.car || 'مركبة'} | ${currentDrv.phone}`, `<button class="bad" onclick="openPortal('driver', null)">خروج الحساب</button>`)}
+    <div class="card row space">
+      <div class="row">
+        ${avatarHtml(currentDrv.photo, currentDrv.name)}
+        <div>
+          <b>${esc(currentDrv.name)}</b> <span class="pill">${currentDrv.idFront && currentDrv.idBack ? '🪪 البطاقة مرفوعة' : '🪪 بدون بطاقة'}</span>
+          <div class="muted" style="font-size:12px;">${esc(currentDrv.car || '-')} | ${esc(currentDrv.address || '-')}</div>
+        </div>
+      </div>
+      <div class="row">
+        ${p.canViewEarnings ? `<div><div class="muted" style="font-size:11px;">إجمالي حصتك (50%)</div><b class="okc" style="font-size:18px;">${money(totalEarned)} ج.م</b></div>` : ''}
+        <button class="ghost" onclick="showIdModal('${esc(currentDrv.name)}', '${esc(currentDrv.idFront||'')}', '${esc(currentDrv.idBack||'')}')">معاينة البطاقة</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🛵 رحلاتك والطلبات المتاحة (${myOrders.length})</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>العميل</th><th>من ⟵ إلى</th><th>المسافة</th>${p.canViewEarnings ? '<th>الأجرة</th><th>حصتك (50%)</th>' : ''}<th>الحالة</th><th>إجراءات</th></tr></thead>
+          <tbody>
+            ${myOrders.map(o => `<tr>
+              <td>#${o.id}</td>
+              <td>${esc(o.customerName)} ${p.canSeeCustomerPhone && o.customerPhone ? `<br><small class="muted num">${esc(o.customerPhone)}</small>` : ''}</td>
+              <td>${esc(o.from)} ⟵ ${esc(o.to)}</td>
+              <td>${o.distanceKm} كم</td>
+              ${p.canViewEarnings ? `<td>${money(o.total)} ج.م</td><td class="okc"><b>${money(o.driverShare)} ج.م</b></td>` : ''}
+              <td><span class="pill">${esc(o.negotiationStatus)}</span><br><small>${o.status === 'delivered' ? 'تم التسليم' : ''}</small></td>
+              <td><div class="row">
+                ${p.canAcceptOrder && o.status === 'pending' ? `<button class="ok" onclick="driverOrderAction(${o.id}, 'accept')">قبول</button>` : ''}
+                ${p.canRejectOrder && o.status === 'pending' ? `<button class="bad" onclick="driverOrderAction(${o.id}, 'reject')">رفض</button>` : ''}
+                ${p.canMarkDelivered && o.status === 'accepted' ? `<button class="accent" onclick="driverOrderAction(${o.id}, 'deliver')">✅ تم التسليم</button>` : ''}
+                ${p.canUseWhatsApp ? `<button class="ghost" onclick="dispatchOrderWa(${o.id}, 'owner')">💬 للمالك</button>` : ''}
+              </div></td>
+            </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;">لا توجد رحلات متاحة</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function registerDriverSelf() {
+  const name = $('drName').value.trim(), rawPhone = $('drPhone').value.trim(), car = $('drCar').value.trim() || 'موتوسيكل';
+  const address = $('drAddr').value.trim(), pin = $('drPin').value.trim();
+  if (!name) return showToast('أدخل اسم السائق');
+  if (!isValidEgyptianPhone(rawPhone)) return showToast('أدخل رقم هاتف مصري صحيح');
+  const phone = normPhone(rawPhone);
+  if (state.drivers.some(d => d.phone === phone)) return showToast('رقم الهاتف مسجل بالفعل كسائق');
+  const newDrv = {
+    id: Date.now(), name, phone, car, address, pinHash: hashPin(pin),
+    photo: tempUploads.drvPhoto, idFront: tempUploads.drvFront, idBack: tempUploads.drvBack,
+    active: true, createdAt: nowISO()
+  };
+  tempUploads.drvPhoto = ''; tempUploads.drvFront = ''; tempUploads.drvBack = '';
+  state.drivers.unshift(newDrv);
+  save();
+  showToast('تم تسجيل السائق بنجاح');
+  openPortal('driver', newDrv.id);
+}
+
+function loginDriverSelf() {
+  const phone = normPhone($('dlPhone').value), pin = $('dlPin').value;
+  if (!isValidEgyptianPhone(phone)) return showToast('أدخل رقم هاتف مصري صحيح');
+  const d = state.drivers.find(x => x.phone === phone);
+  if (!d) return showToast('لم يتم العثور على سائق بهذا الرقم');
+  if (!d.active) return showToast('هذا الحساب موقوف حالياً');
+  if (!verifyPin(pin, d.pinHash)) return showToast('رمز الدخول غير صحيح');
+  openPortal('driver', d.id);
+}
+
+function driverOrderAction(orderId, action) {
+  const d = drv(portalView.userId);
+  const o = state.orders.find(x => x.id === orderId);
+  if (!d || !o) return;
+  if (action === 'accept') { o.driverId = d.id; o.status = 'accepted'; o.negotiationStatus = 'تم قبول السعر'; }
+  else if (action === 'reject') { o.status = 'rejected'; o.negotiationStatus = 'تم رفض السعر'; }
+  else if (action === 'deliver') { o.status = 'delivered'; }
+  save();
+  renderDriverPortal();
+}
+
+/* ================== بوابة الإدارة العامة (المالك) ================== */
+function renderOwnerPortal() {
+  if (!portalView.ownerAuth) {
+    $('appRoot').innerHTML = `
+      ${portalTopBar('بوابة الإدارة العامة (المالك)', 'تسجيل دخول المالك المباشر')}
+      <div class="card" style="max-width:460px;margin:20px auto;">
+        <h3>🔐 دخول الإدارة</h3>
+        <div style="margin-top:12px;">
+          <label class="lbl">اسم المستخدم (admin)</label>
+          <input id="ownerUser" type="text" autocomplete="off" placeholder="atef">
+        </div>
+        <div style="margin-top:12px;">
+          <label class="lbl">كلمة المرور (Password)</label>
+          <input id="ownerPin" type="password" autocomplete="new-password" placeholder="••••">
+        </div>
+        <button class="accent" style="width:100%;margin-top:16px;" onclick="loginOwnerSelf()">دخول الإدارة العامة</button>
+      </div>`;
+    return;
+  }
+
+  $('appRoot').innerHTML = `
+    ${portalTopBar('إدارة عامة - مكتب عاطف وهبة', `مرحباً ${state.settings.ownerUser} | تسعير: ${state.settings.baseFare}ج + ${state.settings.perKmFare}ج/كم`, `<button class="bad" onclick="openPortal('owner', null, false)">تسجيل خروج</button>`)}
+    <div class="tabs">
+      <button class="${ownerTab==='dashboard'?'active':''}" onclick="ownerTab='dashboard';renderOwnerPortal()">📊 المؤشرات</button>
+      <button class="${ownerTab==='customers'?'active':''}" onclick="ownerTab='customers';renderOwnerPortal()">🛍️ العملاء (${state.customers.length})</button>
+      <button class="${ownerTab==='employees'?'active':''}" onclick="ownerTab='employees';renderOwnerPortal()">👥 الموظفون (${state.employees.length})</button>
+      <button class="${ownerTab==='drivers'?'active':''}" onclick="ownerTab='drivers';renderOwnerPortal()">🛵 السائقون (${state.drivers.length})</button>
+      <button class="${ownerTab==='orders'?'active':''}" onclick="ownerTab='orders';renderOwnerPortal()">📦 الطلبات (${state.orders.length})</button>
+      <button class="${ownerTab==='permissions'?'active':''}" onclick="ownerTab='permissions';renderOwnerPortal()">🛡️ الصلاحيات</button>
+      <button class="${ownerTab==='settings'?'active':''}" onclick="ownerTab='settings';renderOwnerPortal()">⚙️ الإعدادات واللوجو</button>
+    </div>
+    <div id="ownerTabBody"></div>`;
+
+  if (ownerTab === 'dashboard') renderOwnerDashboardTab();
+  else if (ownerTab === 'customers') renderOwnerCustomersTab();
+  else if (ownerTab === 'employees') renderOwnerEmployeesTab();
+  else if (ownerTab === 'drivers') renderOwnerDriversTab();
+  else if (ownerTab === 'orders') renderOwnerOrdersTab();
+  else if (ownerTab === 'permissions') renderOwnerPermissionsTab();
+  else renderOwnerSettingsTab();
+}
+
+function loginOwnerSelf() {
+  const u = ($('ownerUser').value || '').trim();
+  const p = $('ownerPin').value || '';
+  if (u === state.settings.ownerUser && verifyPin(p, state.settings.ownerPinHash)) {
+    openPortal('owner', null, true);
+  } else {
+    showToast('اسم المستخدم أو كلمة المرور غير صحيحة');
+  }
+}
+
+function renderOwnerDashboardTab() {
+  const valid = state.orders.filter(o => o.status !== 'cancelled' && o.status !== 'rejected');
+  $('ownerTabBody').innerHTML = `
+    <div class="grid g4">
+      <div class="card"><div class="muted">إجمالي الطلبات الفعالة</div><h2>${valid.length}</h2><small class="muted">العملاء: ${state.customers.length}</small></div>
+      <div class="card"><div class="muted">حصة السائقين (50%)</div><h2>${money(valid.reduce((a, o) => a + (+o.driverShare || 0), 0))} ج.م</h2></div>
+      <div class="card"><div class="muted">حصة الموظفين (25%)</div><h2>${money(valid.reduce((a, o) => a + (+o.employeeShare || 0), 0))} ج.م</h2></div>
+      <div class="card"><div class="muted">صافي المالك (25%)</div><h2 class="okc">${money(valid.reduce((a, o) => a + (+o.ownerShare || 0), 0))} ج.م</h2></div>
+    </div>
+    <div class="card">
+      <h3>📌 إجراءات سريعة</h3>
+      <div class="row" style="margin-top:10px;">
+        <button class="ok" onclick="ownerTab='orders';renderOwnerPortal()">📦 مراجعة الطلبات</button>
+        <button class="warn" onclick="ownerTab='permissions';renderOwnerPortal()">🛡️ إدارة الصلاحيات</button>
+        <button class="accent" onclick="seedDemo()">✨ بيانات تجريبية</button>
+        <button class="ghost" onclick="ownerTab='settings';renderOwnerPortal()">⚙️ الإعدادات والشعار</button>
+      </div>
+    </div>`;
+}
+
+function renderOwnerCustomersTab() {
+  $('ownerTabBody').innerHTML = `
+    <div class="accordion-header" onclick="$('admAddCustBox').classList.toggle('active')"><span>➕ إضافة عميل جديد (مع صور البطاقة)</span><span>▼</span></div>
+    <div id="admAddCustBox" class="accordion-content card">
+      <div class="grid g3">
+        <input id="acName" placeholder="الاسم الكامل">
+        <input id="acPhone" class="num" placeholder="01xxxxxxxxx">
+        <input id="acAddr" placeholder="العنوان">
+      </div>
+      ${idCardPickerMarkup('admCustFront', 'admCustBack', 'admCust')}
+      <div style="margin-top:12px;"><button class="ok" onclick="ownerAddCustomer()">حفظ العميل</button></div>
+    </div>
+    <div class="card">
+      <div class="row space" style="margin-bottom:10px;"><h3>قائمة العملاء (${state.customers.length})</h3><input id="acSearch" placeholder="بحث بالاسم أو الهاتف..." style="max-width:300px;" oninput="renderOwnerCustomersTable()"></div>
+      <div id="admCustTable" class="table-wrap"></div>
+    </div>`;
+  renderOwnerCustomersTable();
+}
+function renderOwnerCustomersTable() {
+  const q = ($('acSearch')?.value || '').trim().toLowerCase();
+  const list = state.customers.filter(c => !q || (c.name || '').toLowerCase().includes(q) || (c.phone || '').includes(q));
+  $('admCustTable').innerHTML = `
+    <table>
+      <thead><tr><th>الاسم</th><th>الهاتف</th><th>العنوان</th><th>البطاقة</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+      <tbody>
+        ${list.map(c => `<tr>
+          <td><b>${esc(c.name)}</b></td>
+          <td class="num">${esc(c.phone)}</td>
+          <td>${esc(c.address || '-')}</td>
+          <td>${c.idFront || c.idBack ? `<button class="ghost" onclick="showIdModal('${esc(c.name)}','${esc(c.idFront||'')}','${esc(c.idBack||'')}')">🪪 عرض</button>` : '<span class="muted">لا توجد</span>'}</td>
+          <td>${c.active !== false ? '<span class="okc">نشط</span>' : '<span class="badc">محظور</span>'}</td>
+          <td><div class="row">
+            <button class="accent" onclick="openPermModal('customer', ${c.id})">🛡️ صلاحيات</button>
+            <button class="ghost" onclick="openWa('${esc(c.phone)}', 'مرحباً ${esc(c.name)} من مكتب عاطف وهبة')">💬</button>
+            <button class="bad" onclick="deleteEntity('customers', ${c.id})">حذف</button>
+          </div></td>
+        </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;">لا يوجد عملاء</td></tr>'}
+      </tbody>
+    </table>`;
+}
+function ownerAddCustomer() {
+  const name = $('acName').value.trim(), phone = normPhone($('acPhone').value), address = $('acAddr').value.trim();
+  if (!name || !isValidEgyptianPhone(phone)) return showToast('أدخل الاسم ورقم هاتف مصري صحيح');
+  state.customers.unshift({ id: Date.now(), name, phone, address, pinHash: '', idFront: tempUploads.admCustFront, idBack: tempUploads.admCustBack, active: true, createdAt: nowISO() });
+  tempUploads.admCustFront = ''; tempUploads.admCustBack = '';
+  save(); renderOwnerPortal();
+}
+
+function renderOwnerEmployeesTab() {
+  $('ownerTabBody').innerHTML = `
+    <div class="accordion-header" onclick="$('admAddEmpBox').classList.toggle('active')"><span>➕ إضافة موظف جديد (مع الصورة والبطاقة)</span><span>▼</span></div>
+    <div id="admAddEmpBox" class="accordion-content card">
+      <div class="grid g3">
+        <input id="aeName" placeholder="الاسم الكامل">
+        <input id="aePhone" class="num" placeholder="01xxxxxxxxx">
+        <input id="aeAddr" placeholder="العنوان">
+        <input id="aeNotes" placeholder="الوظيفة / ملاحظات">
+        <input id="aePin" type="password" placeholder="رمز دخول اختياري">
+        <div><label class="lbl">الصورة الشخصية</label><input type="file" accept="image/*" onchange="handleIdUpload(this, 'admEmpPhoto', 'admEmpPhotoPrev')"><img id="admEmpPhotoPrev" class="id-preview hidden" alt="صورة"></div>
+      </div>
+      ${idCardPickerMarkup('admEmpFront', 'admEmpBack', 'admEmp')}
+      <div style="margin-top:12px;"><button class="ok" onclick="ownerAddEmployee()">حفظ الموظف</button></div>
+    </div>
+    <div class="card">
+      <div class="row space" style="margin-bottom:10px;"><h3>قائمة الموظفين (${state.employees.length})</h3><input id="aeSearch" placeholder="بحث..." style="max-width:300px;" oninput="renderOwnerEmployeesTable()"></div>
+      <div id="admEmpTable" class="table-wrap"></div>
+    </div>`;
+  renderOwnerEmployeesTable();
+}
+function renderOwnerEmployeesTable() {
+  const q = ($('aeSearch')?.value || '').trim().toLowerCase();
+  const list = state.employees.filter(e => !q || (e.name || '').toLowerCase().includes(q) || (e.phone || '').includes(q));
+  $('admEmpTable').innerHTML = `
+    <table>
+      <thead><tr><th>الصورة</th><th>الاسم</th><th>الهاتف</th><th>البطاقة</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+      <tbody>
+        ${list.map(e => `<tr>
+          <td>${avatarHtml(e.photo, e.name)}</td>
+          <td><b>${esc(e.name)}</b><br><small class="muted">${esc(e.notes || '-')}</small></td>
+          <td class="num">${esc(e.phone)}</td>
+          <td>${e.idFront || e.idBack ? `<button class="ghost" onclick="showIdModal('${esc(e.name)}','${esc(e.idFront||'')}','${esc(e.idBack||'')}')">🪪 عرض</button>` : '<span class="muted">لا توجد</span>'}</td>
+          <td>${e.active ? '<span class="okc">نشط</span>' : '<span class="badc">موقوف</span>'}</td>
+          <td><div class="row">
+            <button class="accent" onclick="openPermModal('employee', ${e.id})">🛡️ صلاحيات</button>
+            <button class="${e.active?'warn':'ok'}" onclick="toggleActiveEntity('employees', ${e.id})">${e.active?'إيقاف':'تفعيل'}</button>
+            <button class="bad" onclick="deleteEntity('employees', ${e.id})">حذف</button>
+          </div></td>
+        </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;">لا يوجد موظفون</td></tr>'}
+      </tbody>
+    </table>`;
+}
+function ownerAddEmployee() {
+  const name = $('aeName').value.trim(), phone = normPhone($('aePhone').value), address = $('aeAddr').value.trim(), notes = $('aeNotes').value.trim(), pin = $('aePin').value.trim();
+  if (!name || !isValidEgyptianPhone(phone)) return showToast('أدخل الاسم ورقم هاتف مصري صحيح');
+  state.employees.unshift({ id: Date.now(), name, phone, address, notes, pinHash: hashPin(pin), photo: tempUploads.admEmpPhoto, idFront: tempUploads.admEmpFront, idBack: tempUploads.admEmpBack, active: true, createdAt: nowISO() });
+  tempUploads.admEmpPhoto = ''; tempUploads.admEmpFront = ''; tempUploads.admEmpBack = '';
+  save(); renderOwnerPortal();
+}
+
+function renderOwnerDriversTab() {
+  $('ownerTabBody').innerHTML = `
+    <div class="accordion-header" onclick="$('admAddDrvBox').classList.toggle('active')"><span>🛵 إضافة سائق جديد (مع الصورة والبطاقة)</span><span>▼</span></div>
+    <div id="admAddDrvBox" class="accordion-content card">
+      <div class="grid g3">
+        <input id="adName" placeholder="الاسم الكامل">
+        <input id="adPhone" class="num" placeholder="01xxxxxxxxx">
+        <input id="adCar" placeholder="وسيلة النقل">
+        <input id="adAddr" placeholder="العنوان">
+        <input id="adPin" type="password" placeholder="رمز دخول اختياري">
+        <div><label class="lbl">الصورة الشخصية</label><input type="file" accept="image/*" onchange="handleIdUpload(this, 'admDrvPhoto', 'admDrvPhotoPrev')"><img id="admDrvPhotoPrev" class="id-preview hidden" alt="صورة"></div>
+      </div>
+      ${idCardPickerMarkup('admDrvFront', 'admDrvBack', 'admDrv')}
+      <div style="margin-top:12px;"><button class="ok" onclick="ownerAddDriver()">حفظ السائق</button></div>
+    </div>
+    <div class="card">
+      <div class="row space" style="margin-bottom:10px;"><h3>قائمة السائقين (${state.drivers.length})</h3><input id="adSearch" placeholder="بحث..." style="max-width:300px;" oninput="renderOwnerDriversTable()"></div>
+      <div id="admDrvTable" class="table-wrap"></div>
+    </div>`;
+  renderOwnerDriversTable();
+}
+function renderOwnerDriversTable() {
+  const q = ($('adSearch')?.value || '').trim().toLowerCase();
+  const list = state.drivers.filter(d => !q || (d.name || '').toLowerCase().includes(q) || (d.phone || '').includes(q));
+  $('admDrvTable').innerHTML = `
+    <table>
+      <thead><tr><th>الصورة</th><th>الاسم والمركبة</th><th>الهاتف</th><th>البطاقة</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+      <tbody>
+        ${list.map(d => `<tr>
+          <td>${avatarHtml(d.photo, d.name)}</td>
+          <td><b>${esc(d.name)}</b><br><small class="muted">${esc(d.car || '-')}</small></td>
+          <td class="num">${esc(d.phone)}</td>
+          <td>${d.idFront || d.idBack ? `<button class="ghost" onclick="showIdModal('${esc(d.name)}','${esc(d.idFront||'')}','${esc(d.idBack||'')}')">🪪 عرض</button>` : '<span class="muted">لا توجد</span>'}</td>
+          <td>${d.active ? '<span class="okc">نشط</span>' : '<span class="badc">موقوف</span>'}</td>
+          <td><div class="row">
+            <button class="accent" onclick="openPermModal('driver', ${d.id})">🛡️ صلاحيات</button>
+            <button class="${d.active?'warn':'ok'}" onclick="toggleActiveEntity('drivers', ${d.id})">${d.active?'إيقاف':'تفعيل'}</button>
+            <button class="bad" onclick="deleteEntity('drivers', ${d.id})">حذف</button>
+          </div></td>
+        </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;">لا يوجد سائقون</td></tr>'}
+      </tbody>
+    </table>`;
+}
+function ownerAddDriver() {
+  const name = $('adName').value.trim(), phone = normPhone($('adPhone').value), car = $('adCar').value.trim() || 'موتوسيكل', address = $('adAddr').value.trim(), pin = $('adPin').value.trim();
+  if (!name || !isValidEgyptianPhone(phone)) return showToast('أدخل الاسم ورقم هاتف مصري صحيح');
+  state.drivers.unshift({ id: Date.now(), name, phone, car, address, pinHash: hashPin(pin), photo: tempUploads.admDrvPhoto, idFront: tempUploads.admDrvFront, idBack: tempUploads.admDrvBack, active: true, createdAt: nowISO() });
+  tempUploads.admDrvPhoto = ''; tempUploads.admDrvFront = ''; tempUploads.admDrvBack = '';
+  save(); renderOwnerPortal();
+}
+
+function toggleActiveEntity(key, id) { const item = state[key].find(x => x.id === id); if (item) { item.active = !item.active; save(); renderOwnerPortal(); } }
+function deleteEntity(key, id) { if (confirm('هل تريد حذف هذا السجل؟')) { state[key] = state[key].filter(x => x.id !== id); save(); renderOwnerPortal(); } }
+
+function renderOwnerOrdersTab() {
+  const emps = state.employees.filter(e => e.active), drvs = state.drivers.filter(d => d.active);
+  $('ownerTabBody').innerHTML = `
+    <div class="accordion-header" onclick="$('admAddOrderBox').classList.toggle('active');if(activeMap.instance)setTimeout(()=>activeMap.instance.invalidateSize(),180)"><span>🚗 تسجيل طلب توصيل جديد</span><span>▼</span></div>
+    <div id="admAddOrderBox" class="accordion-content card">
+      <div class="grid g3">
+        <div><label class="lbl">الموظف</label><select id="oEmp"><option value="">بدون</option>${emps.map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select></div>
+        <div><label class="lbl">السائق</label><select id="oDrv"><option value="">بدون</option>${drvs.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select></div>
+        <div><label class="lbl">اسم العميل</label><input id="oCustomer" placeholder="اسم العميل"></div>
+      </div>
+      <div id="ownerMapBox" style="margin-top:10px;"></div>
+      <div class="grid g2" style="margin-top:10px;">
+        <input id="oOffer" type="number" placeholder="عرض سعر اختياري">
+        <button class="ok" onclick="ownerAddOrder()">نشر الطلب</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>📦 قائمة الطلبات (${state.orders.length})</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>العميل</th><th>التعيين</th><th>من ⟵ إلى</th><th>السعر والعمولة</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+          <tbody>
+            ${state.orders.map(o => {
+              const e = emp(o.employeeId), d = drv(o.driverId);
+              return `<tr>
+                <td><b>#${o.id}</b></td>
+                <td><b>${esc(o.customerName)}</b><br><small class="num muted">${esc(o.customerPhone || '')}</small></td>
+                <td><small>موظف: ${esc(e?.name || '-')}</small><br><small>سائق: ${esc(d?.name || '-')}</small></td>
+                <td>${esc(o.from)} ⟵ ${esc(o.to)}<br><small class="okc">${o.distanceKm} كم</small></td>
+                <td>${money(o.fairPrice)} ج.م<br><small class="muted">س:${money(o.driverShare)} | م:${money(o.employeeShare)} | أ:${money(o.ownerShare)}</small></td>
+                <td><span class="pill">${esc(o.negotiationStatus)}</span><br><small>${o.status}</small></td>
+                <td><div class="row">
+                  <button class="ok" onclick="ownerUpdateOrder(${o.id}, 'accepted', 'تم قبول السعر')">قبول</button>
+                  <button class="accent" onclick="ownerUpdateOrder(${o.id}, 'delivered', null)">تسليم</button>
+                  <button class="warn" onclick="ownerUpdateOrder(${o.id}, 'cancelled', 'ملغي من الإدارة')">إلغاء</button>
+                  <button class="ghost" onclick="dispatchOrderWa(${o.id}, 'driver')">💬</button>
+                  <button class="bad" onclick="deleteEntity('orders', ${o.id})">حذف</button>
+                </div></td>
+              </tr>`;
+            }).join('') || '<tr><td colspan="7" style="text-align:center;">لا توجد طلبات</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  setTimeout(() => initMapPicker('ownerMapBox', 'oMap', true), 40);
+}
+function ownerAddOrder() {
+  const employeeId = +($('oEmp').value) || null, driverId = +($('oDrv').value) || null;
+  const customerName = $('oCustomer').value.trim() || 'عميل', offer = +($('oOffer').value || 0), mapData = readMapOrderData();
+  if (!mapData.from || !mapData.to || mapData.distanceKm <= 0) return showToast('حدد الانطلاق والوصول والمسافة');
+  const c = calc(mapData.distanceKm);
+  state.orders.unshift({ id: state.seq++, source: 'owner', employeeId, driverId, customerName, customerPhone: '', from: mapData.from, to: mapData.to, pickupCoords: mapData.pickupCoords, dropoffCoords: mapData.dropoffCoords, distanceKm: mapData.distanceKm, customerOffer: offer || c.total, fairPrice: c.total, negotiationStatus: 'قيد المفاوضة', status: 'pending', createdAt: nowISO(), ...c });
+  save(); renderOwnerPortal();
+}
+function ownerUpdateOrder(id, status, neg) {
+  const o = state.orders.find(x => x.id === id);
+  if (o) { o.status = status; if (neg) o.negotiationStatus = neg; save(); renderOwnerPortal(); }
+}
+
+function dispatchOrderWa(orderId, target) {
+  const o = state.orders.find(x => x.id === orderId); if (!o) return;
+  const msg = `🚗 *طلب توصيل مكتب عاطف وهبة (#${o.id})*\n👤 العميل: ${o.customerName}\n🟢 من: ${o.from}\n🔴 إلى: ${o.to}\n🛣️ المسافة: ${o.distanceKm} كم\n💰 الإجمالي: ${money(o.total)} ج.م`;
+  if (target === 'owner') openWa(state.settings.ownerPhone, msg);
+  else { const d = drv(o.driverId); if (!d) return showToast('لم يتم تعيين سائق'); openWa(d.phone, msg); }
+}
+
+function renderOwnerPermissionsTab() {
+  const rd = state.settings.roleDefaults;
+  $('ownerTabBody').innerHTML = `
+    <div class="grid g3">
+      <div class="card">
+        <h3>👔 افتراضي الموظفين</h3>
+        ${Object.keys(PERM_LABELS.employee).map(k => `<label class="perm-item"><span>${PERM_LABELS.employee[k]}</span><input type="checkbox" id="def_employee_${k}" ${rd.employee[k]?'checked':''}></label>`).join('')}
+        <div class="row"><button class="ok" style="flex:1;" onclick="saveRoleDefs('employee', false)">حفظ</button><button class="accent" style="flex:1;" onclick="saveRoleDefs('employee', true)">تطبيق على الجميع</button></div>
+      </div>
+      <div class="card">
+        <h3>🛵 افتراضي السائقين</h3>
+        ${Object.keys(PERM_LABELS.driver).map(k => `<label class="perm-item"><span>${PERM_LABELS.driver[k]}</span><input type="checkbox" id="def_driver_${k}" ${rd.driver[k]?'checked':''}></label>`).join('')}
+        <div class="row"><button class="ok" style="flex:1;" onclick="saveRoleDefs('driver', false)">حفظ</button><button class="accent" style="flex:1;" onclick="saveRoleDefs('driver', true)">تطبيق على الجميع</button></div>
+      </div>
+      <div class="card">
+        <h3>🛍️ افتراضي العملاء</h3>
+        ${Object.keys(PERM_LABELS.customer).map(k => `<label class="perm-item"><span>${PERM_LABELS.customer[k]}</span><input type="checkbox" id="def_customer_${k}" ${rd.customer[k]?'checked':''}></label>`).join('')}
+        <div class="row"><button class="ok" style="flex:1;" onclick="saveRoleDefs('customer', false)">حفظ</button><button class="accent" style="flex:1;" onclick="saveRoleDefs('customer', true)">تطبيق على الجميع</button></div>
+      </div>
+    </div>`;
+}
+function saveRoleDefs(role, applyAll) {
+  const updated = {};
+  Object.keys(PERM_LABELS[role]).forEach(k => { updated[k] = !!$(`def_${role}_${k}`)?.checked; });
+  state.settings.roleDefaults[role] = updated;
+  if (applyAll) {
+    const key = role === 'employee' ? 'employees' : role === 'driver' ? 'drivers' : 'customers';
+    state[key].forEach(u => { u.perms = Object.assign({}, updated); });
+  }
+  save(); showToast('تم حفظ الصلاحيات الافتراضية');
+}
+
+function openPermModal(role, id) {
+  const user = role === 'employee' ? emp(id) : role === 'driver' ? drv(id) : cust(id);
+  if (!user) return;
+  const current = role === 'employee' ? getEmpPerms(user) : role === 'driver' ? getDrvPerms(user) : getCustPerms(user);
+  $('permModalTitle').textContent = `🛡️ صلاحيات: ${user.name}`;
+  $('permModalBody').innerHTML = `
+    <label class="perm-item"><span><b>حساب نشط (مسموح بالعمل)</b></span><input type="checkbox" id="mp_active" ${user.active!==false?'checked':''}></label>
+    <div style="margin:10px 0;"><label class="lbl">🔐 تغيير رمز الدخول PIN (اتركه فارغاً للإبقاء على الحالي)</label><input id="mp_pin" type="password" placeholder="أدخل رمزاً جديداً فقط للتغيير"></div>
+    ${Object.keys(PERM_LABELS[role]).map(k => `<label class="perm-item"><span>${PERM_LABELS[role][k]}</span><input type="checkbox" id="mp_${k}" ${current[k]?'checked':''}></label>`).join('')}
+    <div class="row" style="margin-top:12px;"><button class="ok" style="flex:1;" onclick="saveUserPerms('${role}', ${id})">💾 حفظ</button></div>`;
+  $('permModal').classList.remove('hidden');
+}
+function closePermModal() { $('permModal').classList.add('hidden'); }
+function saveUserPerms(role, id) {
+  const user = role === 'employee' ? emp(id) : role === 'driver' ? drv(id) : cust(id);
+  if (!user) return;
+  user.active = !!$('mp_active').checked;
+  const newPin = ($('mp_pin')?.value || '').trim();
+  if (newPin) user.pinHash = hashPin(newPin);
+  const perms = {};
+  Object.keys(PERM_LABELS[role]).forEach(k => { perms[k] = !!$(`mp_${k}`)?.checked; });
+  user.perms = perms;
+  save(); closePermModal(); renderOwnerPortal(); showToast('تم حفظ صلاحيات الحساب');
+}
+
+function renderOwnerSettingsTab() {
+  $('ownerTabBody').innerHTML = `
+    <div class="grid g2">
+      <div class="card">
+        <h3>🖼️ شعار التطبيق</h3>
+        <div class="row" style="margin:12px 0;">
+          ${logoHtml(72)}
+          <div style="flex:1;"><input type="file" accept="image/*" onchange="resizeLogoUpload(this)"></div>
+        </div>
+        <button class="ghost" onclick="state.settings.appLogo='';save();renderOwnerPortal()">استعادة الافتراضي</button>
+      </div>
+      <div class="card">
+        <h3>⚙️ التسعير وبيانات الإدارة</h3>
+        <div class="grid g2" style="margin-top:10px;">
+          <div><label class="lbl">فتح العداد (ج.م)</label><input id="sBase" type="number" value="${state.settings.baseFare}"></div>
+          <div><label class="lbl">سعر الكيلو (ج.م)</label><input id="sPerKm" type="number" value="${state.settings.perKmFare}"></div>
+          <div style="grid-column:span 2;"><label class="lbl">واتساب المالك</label><input id="sPhone" class="num" value="${esc(state.settings.ownerPhone)}"></div>
+          <div><label class="lbl">اسم مستخدم الإدارة</label><input id="sOwnerUser" value="${esc(state.settings.ownerUser)}"></div>
+          <div><label class="lbl">كلمة مرور جديدة</label><input id="sOwnerPin" type="password" placeholder="اختياري"></div>
+        </div>
+        <div style="margin-top:12px;"><button class="ok" style="width:100%;" onclick="saveOwnerSettings()">حفظ الإعدادات</button></div>
+      </div>
+    </div>
+    <div class="card row">
+      <button class="ghost" onclick="exportJsonFile()">📥 تصدير JSON</button>
+      <button class="accent" onclick="seedDemo()">✨ تعبئة بيانات تجريبية</button>
+      <button class="bad" onclick="wipeAllState()">🗑️ مسح جميع البيانات</button>
+    </div>`;
+}
+function resizeLogoUpload(input) {
+  if (!input.files || !input.files[0]) return;
+  resizeImageFile(input.files[0], 300, url => { state.settings.appLogo = url; save(); renderOwnerPortal(); showToast('تم تحديث الشعار'); });
+}
+function saveOwnerSettings() {
+  state.settings.baseFare = +$('sBase').value || 10;
+  state.settings.perKmFare = +$('sPerKm').value || 5;
+  state.settings.ownerPhone = normPhone($('sPhone').value);
+  const newU = $('sOwnerUser').value.trim(), newP = $('sOwnerPin').value;
+  if (newU) state.settings.ownerUser = newU;
+  if (newP) state.settings.ownerPinHash = hashPin(newP);
+  save(); showToast('تم حفظ الإعدادات');
+}
+function exportJsonFile() {
+  const safeCopy = JSON.parse(JSON.stringify(state));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(safeCopy, null, 2)], { type: 'application/json' }));
+  a.download = 'atef_wahba_web_data.json';
+  a.click();
+}
+function wipeAllState() {
+  if (confirm('مسح جميع البيانات؟')) { localStorage.removeItem(STORAGE_KEY); state = loadState(); openPortal('gateway'); }
+}
+
+function seedDemo() {
+  const e = { id: Date.now() + 1, name: 'محمود حسن', phone: '201012345678', address: 'القاهرة', notes: 'موظف استقبال', pinHash: '', photo: '', idFront: '', idBack: '', active: true, createdAt: nowISO() };
+  const d = { id: Date.now() + 2, name: 'إبراهيم سعيد', phone: '201098765432', car: 'موتوسيكل', address: 'الجيزة', pinHash: '', photo: '', idFront: '', idBack: '', active: true, createdAt: nowISO() };
+  const c = { id: Date.now() + 3, name: 'أحمد علي', phone: '201112223334', address: 'المعادي', pinHash: '', idFront: '', idBack: '', active: true, createdAt: nowISO() };
+  if (!state.employees.some(x => x.phone === e.phone)) state.employees.push(e);
+  if (!state.drivers.some(x => x.phone === d.phone)) state.drivers.push(d);
+  if (!state.customers.some(x => x.phone === c.phone)) state.customers.push(c);
+  const f = calc(6);
+  state.orders.unshift({ id: state.seq++, source: 'employee', employeeId: e.id, driverId: d.id, customerId: c.id, customerName: c.name, customerPhone: c.phone, from: 'المعادي', to: 'التجمع الخامس', distanceKm: 6, customerOffer: f.total, fairPrice: f.total, negotiationStatus: 'قيد المفاوضة', status: 'pending', createdAt: nowISO(), ...f });
+  save(); showToast('تمت تعبئة البيانات التجريبية'); render();
+}
+
+/* ================== الخريطة التفاعلية (Leaflet + Nominatim + OSRM) ================== */
+function initMapPicker(containerId, prefix, showSplit = false) {
+  const box = $(containerId); if (!box) return;
+  if (activeMap.instance) { try { activeMap.instance.remove(); } catch (e) {} activeMap.instance = null; }
+  activeMap = { instance: null, mode: 'pickup', pickup: null, dropoff: null, pickupMarker: null, dropoffMarker: null, routeLayer: null, distanceKm: 0, durationMin: 0, prefix };
+  box.innerHTML = `
+    <div class="map-mode-bar">
+      <button type="button" id="${prefix}BtnPickup" class="map-mode-btn active-pickup" onclick="setMapMode('pickup')">🟢 نقطة الانطلاق (من)</button>
+      <button type="button" id="${prefix}BtnDropoff" class="map-mode-btn" onclick="setMapMode('dropoff')">🔴 نقطة الوصول (إلى)</button>
+      <button type="button" class="ghost" onclick="useMyGPS()">📍 موقعي</button>
+    </div>
+    <div class="grid g2">
+      <div><label class="lbl">🟢 من</label><div class="row"><input id="${prefix}FromText" placeholder="ابحث أو اضغط الخريطة" style="flex:1;"><button type="button" class="ghost" onclick="searchPlace('pickup')">🔍</button></div></div>
+      <div><label class="lbl">🔴 إلى</label><div class="row"><input id="${prefix}ToText" placeholder="ابحث أو اضغط الخريطة" style="flex:1;"><button type="button" class="ghost" onclick="searchPlace('dropoff')">🔍</button></div></div>
+    </div>
+    <div id="${prefix}LeafletMap" class="map-box"></div>
+    <div id="${prefix}MapStatus" class="muted" style="font-size:12px;margin-top:6px;">حدد نقطتي الانطلاق والوصول على الخريطة أو يدوياً.</div>
+    <div class="price-banner">
+      <div style="min-width:150px;flex:1;"><label class="lbl">المسافة (كم)</label><input id="${prefix}Dist" type="number" step="0.01" min="0" value="0" oninput="onManualDist()"></div>
+      <div><div class="muted" style="font-size:12px;">زمن الرحلة</div><b id="${prefix}DurText">-- دقيقة</b></div>
+      <div><div class="muted" style="font-size:12px;">السعر العادل</div><b id="${prefix}FairText" class="okc" style="font-size:18px;">${money(state.settings.baseFare)} ج.م</b></div>
+      ${showSplit ? `<div id="${prefix}SplitText" style="font-size:12px;">سائق 50% | موظف 25% | مالك 25%</div>` : ''}
+    </div>`;
+
+  if (typeof L === 'undefined') { $(`${prefix}MapStatus`).textContent = '⚠️ الخريطة غير متاحة دون إنترنت — أدخل المناطق والمسافة يدوياً.'; return; }
+  const map = L.map(`${prefix}LeafletMap`).setView([30.0444, 31.2357], 11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
+  map.on('click', async e => {
+    const { lat, lng } = e.latlng, type = activeMap.mode;
+    setMapPoint(type, lat, lng, `${lat.toFixed(4)}, ${lng.toFixed(4)}`);
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&accept-language=ar&lat=${lat}&lon=${lng}`);
+      const d = await r.json();
+      if (d?.display_name) setMapPoint(type, lat, lng, d.display_name.split(',').slice(0, 3).join('،'), false);
+    } catch (err) {}
+    if (type === 'pickup' && !activeMap.dropoff) setMapMode('dropoff');
+  });
+  activeMap.instance = map;
+  setTimeout(() => map.invalidateSize(), 180);
+}
+function setMapMode(m) {
+  activeMap.mode = m;
+  const p = activeMap.prefix;
+  if ($(`${p}BtnPickup`)) $(`${p}BtnPickup`).className = 'map-mode-btn' + (m === 'pickup' ? ' active-pickup' : '');
+  if ($(`${p}BtnDropoff`)) $(`${p}BtnDropoff`).className = 'map-mode-btn' + (m === 'dropoff' ? ' active-dropoff' : '');
+}
+function setMapPoint(type, lat, lng, label, route = true) {
+  const p = activeMap.prefix, map = activeMap.instance, pt = { lat, lng, label };
+  if (type === 'pickup') {
+    activeMap.pickup = pt; if ($(`${p}FromText`)) $(`${p}FromText`).value = label;
+    if (map) { if (activeMap.pickupMarker) map.removeLayer(activeMap.pickupMarker); activeMap.pickupMarker = L.circleMarker([lat, lng], { radius: 9, color: '#10b981', fillColor: '#10b981', fillOpacity: 0.9 }).addTo(map); }
+  } else {
+    activeMap.dropoff = pt; if ($(`${p}ToText`)) $(`${p}ToText`).value = label;
+    if (map) { if (activeMap.dropoffMarker) map.removeLayer(activeMap.dropoffMarker); activeMap.dropoffMarker = L.circleMarker([lat, lng], { radius: 9, color: '#ef4444', fillColor: '#ef4444', fillOpacity: 0.9 }).addTo(map); }
+  }
+  if (route && activeMap.pickup && activeMap.dropoff) calcRoute();
+}
+async function searchPlace(type) {
+  const p = activeMap.prefix, q = ($(type === 'pickup' ? `${p}FromText` : `${p}ToText`)?.value || '').trim();
+  if (!q) return showToast('اكتب اسم المنطقة');
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&accept-language=ar&countrycodes=eg&limit=1&q=${encodeURIComponent(q)}`);
+    const arr = await r.json();
+    if (!arr?.length) return showToast('لم يتم العثور على الموقع');
+    const lat = +arr[0].lat, lng = +arr[0].lon, lbl = arr[0].display_name.split(',').slice(0, 3).join('،');
+    if (activeMap.instance) activeMap.instance.setView([lat, lng], 14);
+    setMapPoint(type, lat, lng, lbl, true);
+  } catch (e) { showToast('تعذر البحث'); }
+}
+function useMyGPS() {
+  if (!navigator.geolocation) return showToast('المتصفح لا يدعم GPS');
+  navigator.geolocation.getCurrentPosition(pos => {
+    const { latitude: lat, longitude: lng } = pos.coords;
+    if (activeMap.instance) activeMap.instance.setView([lat, lng], 15);
+    setMapPoint('pickup', lat, lng, 'موقعي الحالي (GPS)', true); setMapMode('dropoff');
+  }, () => showToast('يرجى السماح بصلاحية الموقع'));
+}
+async function calcRoute() {
+  const a = activeMap.pickup, b = activeMap.dropoff; if (!a || !b) return;
+  try {
+    const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson`);
+    const d = await r.json();
+    if (d?.routes?.length) {
+      const rt = d.routes[0], km = round2(rt.distance / 1000), mins = Math.max(1, Math.round(rt.duration / 60));
+      activeMap.distanceKm = km; activeMap.durationMin = mins;
+      if (activeMap.instance) {
+        if (activeMap.routeLayer) activeMap.instance.removeLayer(activeMap.routeLayer);
+        activeMap.routeLayer = L.geoJSON(rt.geometry, { style: { color: '#0ea5e9', weight: 5 } }).addTo(activeMap.instance);
+        activeMap.instance.fitBounds(activeMap.routeLayer.getBounds(), { padding: [30, 30] });
+      }
+      return updatePricingUI(km, mins);
+    }
+  } catch (e) {}
+  const R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLon = (b.lng - a.lng) * Math.PI / 180;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+  const approx = round2(R * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h)) * 1.25);
+  activeMap.distanceKm = approx; activeMap.durationMin = Math.max(2, Math.round(approx * 2));
+  updatePricingUI(approx, activeMap.durationMin);
+}
+function updatePricingUI(km, mins) {
+  const p = activeMap.prefix, c = calc(km);
+  if ($(`${p}Dist`)) $(`${p}Dist`).value = km;
+  if ($(`${p}DurText`)) $(`${p}DurText`).textContent = mins ? `${mins} دقيقة` : '-- دقيقة';
+  if ($(`${p}FairText`)) $(`${p}FairText`).textContent = `${money(c.total)} ج.م`;
+  if ($(`${p}SplitText`)) $(`${p}SplitText`).textContent = `سائق: ${money(c.driverShare)} | موظف: ${money(c.employeeShare)} | مالك: ${money(c.ownerShare)}`;
+}
+function onManualDist() {
+  const p = activeMap.prefix; activeMap.distanceKm = +($(`${p}Dist`)?.value || 0);
+  updatePricingUI(activeMap.distanceKm, activeMap.durationMin);
+}
+function readMapOrderData() {
+  const p = activeMap.prefix;
+  return {
+    from: ($(`${p}FromText`)?.value || '').trim(),
+    to: ($(`${p}ToText`)?.value || '').trim(),
+    distanceKm: +($(`${p}Dist`)?.value || 0),
+    pickupCoords: activeMap.pickup ? `${activeMap.pickup.lat},${activeMap.pickup.lng}` : '',
+    dropoffCoords: activeMap.dropoff ? `${activeMap.dropoff.lat},${activeMap.dropoff.lng}` : ''
+  };
+}
+
+function render() {
+  if (portalView.portal === 'customer') renderCustomerPortal();
+  else if (portalView.portal === 'employee') renderEmployeePortal();
+  else if (portalView.portal === 'driver') renderDriverPortal();
+  else if (portalView.portal === 'owner') renderOwnerPortal();
+  else renderGateway();
+}
+render();
+</script>
+</body>
+</html>

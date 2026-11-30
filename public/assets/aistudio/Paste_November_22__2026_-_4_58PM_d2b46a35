@@ -1,0 +1,1399 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<meta name="theme-color" content="#090d16" />
+<title>مكتب عاطف وهبة للخدمات العامة - نظام الإدارة الذكي</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root{--bg:#090d16;--card:#111c30;--soft:#1e293b;--line:#334155;--text:#f8fafc;--muted:#94a3b8;--ok:#10b981;--bad:#ef4444;--warn:#f59e0b;--main:#0ea5e9;--accent:#6366f1}
+  *{box-sizing:border-box} body{margin:0;font-family:Tahoma,Arial;background:var(--bg);color:var(--text);padding-bottom:40px}
+  button,input,select,textarea{font:inherit}
+
+  button{cursor:pointer;border:0;border-radius:10px;padding:9px 14px;background:var(--main);color:#fff;font-weight:700;transition:all 0.2s;box-shadow:0 3px 8px rgba(14,165,233,0.3);font-size:13px;white-space:nowrap;touch-action:manipulation}
+  button:hover{opacity:0.92;transform:translateY(-1px)}
+  button.ghost{background:var(--soft);color:var(--text);box-shadow:none}
+  button.ok{background:var(--ok);color:#fff;box-shadow:0 3px 8px rgba(16,185,129,0.3)}
+  button.bad{background:var(--bad);color:#fff;box-shadow:0 3px 8px rgba(239,68,68,0.3)}
+  button.warn{background:var(--warn);color:#1e293b;box-shadow:0 3px 8px rgba(245,158,11,0.3)}
+  button.accent{background:var(--accent);color:#fff}
+
+  input,select,textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#070d18;color:var(--text);outline:none;transition:border 0.2s}
+  input[type="checkbox"]{width:auto;accent-color:var(--main);transform:scale(1.15);cursor:pointer}
+  input:focus,select:focus,textarea:focus{border-color:var(--main)}
+
+  .wrap{max-width:1200px;margin:auto;padding:16px}
+  .card{background:linear-gradient(145deg,#111c30,#0d1526);border:1px solid var(--line);border-radius:20px;padding:20px;margin:16px 0;box-shadow:0 10px 30px rgba(0,0,0,0.5)}
+  .grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:850px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+  .muted{color:var(--muted)} .pill{display:inline-block;padding:5px 10px;border-radius:999px;background:var(--soft);font-size:12px}
+  .okc{color:var(--ok)} .badc{color:var(--bad)} .warnc{color:var(--warn)} .mainc{color:var(--main)}
+
+  table{width:100%;border-collapse:collapse;overflow:hidden;border-radius:14px}
+  th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle;font-size:13px}
+  th{background:#16243d;color:#cbd5e1;font-size:13px}
+  .table-wrap{overflow-x:auto}
+
+  .brand-logo-container{display:flex;align-items:center;gap:15px;}
+  .brand-logo{width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid var(--main);box-shadow:0 0 15px rgba(14,165,233,0.5);background:#070d18;display:flex;align-items:center;justify-content:center;font-weight:bold;color:var(--main)}
+  .brand-title{font-size:20px;font-weight:bold;color:#f8fafc;}
+  .brand-subtitle{font-size:13px;color:var(--muted);margin-top:3px;}
+  .avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--main);background:#070d18}
+
+  .accordion-header{display:flex;justify-content:space-between;align-items:center;background:var(--soft);padding:14px 20px;border-radius:14px;cursor:pointer;margin-bottom:10px;font-weight:bold;border:1px solid var(--line);transition:background 0.2s}
+  .accordion-header:hover{background:#273449}
+  .accordion-content{display:none;padding:12px 0}
+  .accordion-content.active{display:block}
+
+  .tabs{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+  .tabs button{background:var(--soft);color:var(--text);box-shadow:none;width:auto}
+  .tabs button.active{background:var(--main);color:#fff;box-shadow:0 4px 12px rgba(14,165,233,0.3)}
+
+  .auth-tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+  .auth-tabs button{background:var(--soft);color:var(--text);box-shadow:none;padding:10px 16px;font-size:14px}
+  .auth-tabs button.active{background:var(--main);color:#fff;box-shadow:0 4px 12px rgba(14,165,233,0.35)}
+
+  .map-box{height:300px;width:100%;border-radius:14px;border:1px solid var(--line);margin-top:10px;z-index:1;background:#070d18}
+  .map-mode-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .map-mode-btn{flex:1;min-width:140px;background:var(--soft);color:var(--text);box-shadow:none;border:1px solid var(--line)}
+  .map-mode-btn.active-pickup{background:rgba(16,185,129,0.2);border-color:var(--ok);color:var(--ok)}
+  .map-mode-btn.active-dropoff{background:rgba(239,68,68,0.2);border-color:var(--bad);color:var(--bad)}
+  .price-banner{background:#070d18;border:1px solid var(--line);border-radius:14px;padding:12px 15px;display:flex;gap:15px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:12px}
+  .dispatch-panel{background:rgba(16,185,129,0.1);border:1px solid var(--ok);border-radius:14px;padding:15px;margin-top:15px}
+  .search-box{display:flex;gap:6px;align-items:center;flex:1;max-width:430px}
+
+  .perm-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:#070d18;border:1px solid var(--line);margin-bottom:8px;cursor:pointer;font-size:13px}
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999}
+  .modal-card{max-width:520px;width:100%;max-height:90vh;overflow-y:auto;background:linear-gradient(145deg,#111c30,#0d1526);border:1px solid var(--main);border-radius:20px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.7)}
+
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.space{justify-content:space-between}.hidden{display:none!important}
+  h1,h2,h3{margin:5px 0} .num{direction:ltr;unicode-bidi:embed} label.lbl{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- واجهة التسجيل والدخول -->
+  <div id="loginScreen" class="card" style="max-width:960px; margin: 20px auto;">
+    <div style="text-align:center;">
+      <div style="display:flex; justify-content:center; margin-bottom:12px;">
+        <img src="IMG-20260930-WA0001.jpg" class="brand-logo js-app-logo" style="width:86px;height:86px;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="brand-logo" style="width:86px;height:86px;font-size:26px;display:none;">ع و</div>
+      </div>
+      <h1>مكتب عاطف وهبة للخدمات العامة</h1>
+      <p class="muted">نظام إدارة التوصيل الذكي وحساب المسافات الدقيق</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button id="authTabCustomer" class="active" onclick="switchAuthTab('customer')">🛍️ تسجيل عميل وطلب توصيل</button>
+      <button id="authTabStaff" onclick="switchAuthTab('staff')">👥 دخول موظف / سائق</button>
+      <button id="authTabOwner" onclick="switchAuthTab('owner')">🔐 دخول الإدارة</button>
+    </div>
+
+    <!-- 1. واجهة العميل -->
+    <div id="authPaneCustomer" class="card" style="margin:0;">
+      <div class="row space" style="margin-bottom:12px;">
+        <h3>📦 بيانات العميل وتحديد المشوار</h3>
+        <div class="row">
+          <button id="btnCustHistory" type="button" class="ghost" onclick="toggleCustHistory()">📋 متابعة طلباتي السابقة</button>
+          <span class="pill okc">يرسل للمالك فقط</span>
+        </div>
+      </div>
+
+      <div id="custBlockedAlert" class="card hidden" style="border-color:var(--bad);background:rgba(239,68,68,0.1);margin:0 0 12px;">
+        <b class="badc">⛔ تم إيقاف صلاحية إرسال الطلبات لهذا الرقم من الإدارة.</b>
+      </div>
+
+      <div id="custHistoryPanel" class="card hidden" style="margin:0 0 14px;background:#070d18;">
+        <div class="row space" style="margin-bottom:8px;">
+          <b>📋 الاستعلام عن طلباتك السابقة</b>
+          <button type="button" class="ghost" onclick="$('custHistoryPanel').classList.add('hidden')">إغلاق</button>
+        </div>
+        <div class="row">
+          <input id="custHistPhone" class="num" placeholder="أدخل رقم هاتفك (01xxxxxxxxx)" style="flex:1;">
+          <button type="button" onclick="searchCustomerHistory()">🔍 عرض طلباتي</button>
+        </div>
+        <div id="custHistResult" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="grid g3">
+        <div>
+          <label class="lbl">اسم العميل الكامل</label>
+          <input id="cName" placeholder="اكتب اسمك الكامل">
+        </div>
+        <div>
+          <label class="lbl">رقم الهاتف / واتساب</label>
+          <input id="cPhone" class="num" placeholder="01xxxxxxxxx" oninput="refreshCustomerPermPreview()">
+        </div>
+        <div>
+          <label class="lbl">العنوان بالتفصيل</label>
+          <input id="cAddress" placeholder="المنطقة / الشارع / علامة مميزة">
+        </div>
+      </div>
+
+      <div id="custMapBox" style="margin-top:14px;"></div>
+      <div id="custManualRouteBox" class="grid g3 hidden" style="margin-top:14px;">
+        <div><label class="lbl">من (منطقة الانطلاق)</label><input id="cManFrom" placeholder="المنطقة"></div>
+        <div><label class="lbl">إلى (منطقة الوصول)</label><input id="cManTo" placeholder="الوجهة"></div>
+        <div><label class="lbl">المسافة (كم)</label><input id="cManDist" type="number" step="0.1" min="0" value="0"></div>
+      </div>
+
+      <div class="grid g2" style="margin-top:12px;">
+        <div id="cOfferWrap">
+          <label class="lbl">عرض السعر المقترح منك (اختياري - جنيه)</label>
+          <input id="cOffer" type="number" min="0" placeholder="اتركه فارغاً لقبول السعر العادل">
+        </div>
+        <div>
+          <label class="lbl">ملاحظات إضافية للطلب</label>
+          <input id="cNotes" placeholder="تفاصيل الشحنة أو توقيت التوصيل">
+        </div>
+      </div>
+
+      <div style="margin-top:15px;" class="row">
+        <button id="btnSubmitCustOrder" class="ok" style="flex:1;padding:12px;font-size:15px;" onclick="submitCustomerOrder()">📲 تسجيل العميل وإرسال الطلب للمالك واتساب</button>
+      </div>
+      <div id="custOrderConfirm" class="dispatch-panel hidden"></div>
+    </div>
+
+    <!-- 2. واجهة دخول الموظف / السائق -->
+    <div id="authPaneStaff" class="card hidden" style="max-width:560px;margin:0 auto;">
+      <h3>👥 دخول الموظفين والسائقين</h3>
+      <label class="lbl" style="margin-top:12px;">ابحث عن الموظف أو السائق</label>
+      <div class="row" style="margin-bottom:12px;">
+        <input id="staffSearchInput" placeholder="اكتب اسم الموظف أو السائق..." style="flex:1;" onkeydown="if(event.key==='Enter') fillUserLogin()">
+        <button onclick="fillUserLogin()">🔍 بحث</button>
+        <button class="ghost" onclick="$('staffSearchInput').value='';fillUserLogin()">✖</button>
+      </div>
+      <label class="lbl">اختر الحساب المسجل</label>
+      <select id="userLoginSelect" style="margin-bottom:12px;" onchange="toggleStaffPinInput()"></select>
+      <div id="staffPinWrap" class="hidden" style="margin-bottom:12px;">
+        <label class="lbl">🔐 رمز الدخول الخاص بالحساب</label>
+        <input id="staffPinInput" type="password" placeholder="أدخل رمز الدخول">
+      </div>
+      <div class="row">
+        <button class="ok" onclick="loginUser()" style="flex:1;">دخول إلى الحساب</button>
+        <button class="ghost" onclick="seedDemo()">بيانات تجريبية</button>
+      </div>
+    </div>
+
+    <!-- 3. واجهة دخول المالك -->
+    <div id="authPaneOwner" class="card hidden" style="max-width:460px;margin:0 auto;">
+      <h3>🔐 دخول الإدارة</h3>
+      <div style="margin-top:12px;">
+        <label class="lbl">اسم المستخدم</label>
+        <input id="ownerUser" type="text" autocomplete="off" placeholder="أدخل اسم المستخدم">
+      </div>
+      <div style="margin-top:12px;">
+        <label class="lbl">كلمة المرور</label>
+        <input id="ownerPin" type="password" autocomplete="new-password" placeholder="أدخل كلمة المرور">
+      </div>
+      <button onclick="loginOwner()" style="width:100%;margin-top:16px;padding:12px;">دخول الإدارة</button>
+    </div>
+  </div>
+
+  <!-- التطبيق الرئيسي -->
+  <div id="app" class="hidden">
+    <div class="card row space" style="background:linear-gradient(145deg,#16243d,#111c30)">
+      <div class="brand-logo-container">
+        <img src="IMG-20260930-WA0001.jpg" class="brand-logo js-app-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="brand-logo" style="display:none;">ع و</div>
+        <div>
+          <div class="brand-title">مكتب عاطف وهبة للخدمات العامة</div>
+          <div id="who" class="brand-subtitle"></div>
+        </div>
+      </div>
+      <button class="bad" onclick="logout()" style="width:auto;">تسجيل خروج</button>
+    </div>
+
+    <div id="ownerTabs" class="tabs hidden">
+      <button data-tab="dashboard" class="active" onclick="setTab('dashboard')">📊 المؤشرات</button>
+      <button data-tab="customers" onclick="setTab('customers')">🛍️ العملاء</button>
+      <button data-tab="employees" onclick="setTab('employees')">👥 الموظفون</button>
+      <button data-tab="drivers" onclick="setTab('drivers')">🛵 السائقون</button>
+      <button data-tab="orders" onclick="setTab('orders')">📦 الطلبات</button>
+      <button data-tab="permissions" onclick="setTab('permissions')">🛡️ الصلاحيات</button>
+      <button data-tab="reports" onclick="setTab('reports')">⚙️ الإعدادات واللوجو</button>
+    </div>
+
+    <div id="tabContent"></div>
+  </div>
+</div>
+
+<!-- نافذة تعديل الصلاحيات السريعة -->
+<div id="permModal" class="modal-backdrop hidden" onclick="if(event.target===this) closePermModal()">
+  <div class="modal-card">
+    <div class="row space" style="margin-bottom:12px;">
+      <h3 id="permModalTitle">🛡️ صلاحيات الحساب</h3>
+      <button class="ghost" onclick="closePermModal()">✖</button>
+    </div>
+    <div id="permModalBody"></div>
+  </div>
+</div>
+
+<script>
+const KEY='atef_wahba_delivery_v8';
+const LEGACY_KEY='atef_wahba_delivery_v7';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const money=n=>(Math.round((+n||0)*100)/100).toLocaleString('ar-EG',{maximumFractionDigits:2});
+const round2=n=>Math.round((+n||0)*100)/100;
+const nowISO=()=>new Date().toISOString();
+
+const DEFAULT_PERMS = {
+  employee: {
+    canCreateOrder: true,
+    canDispatchWa: true,
+    canViewCommission: true,
+    canViewCustomers: true,
+    canCancelOwnOrder: false
+  },
+  driver: {
+    canAcceptOrder: true,
+    canRejectOrder: true,
+    canMarkDelivered: true,
+    canViewEarnings: true,
+    canSeeCustomerPhone: true,
+    canUseWhatsApp: true
+  },
+  customer: {
+    canPlaceOrder: true,
+    canNegotiatePrice: true,
+    canUseMap: true,
+    canViewHistory: true
+  }
+};
+
+const PERM_LABELS = {
+  employee: {
+    canCreateOrder: 'إنشاء طلبات توصيل جديدة',
+    canDispatchWa: 'إرسال الطلبات عبر واتساب للمالك والسائقين',
+    canViewCommission: 'الاطلاع على العمولات والأرباح (25%)',
+    canViewCustomers: 'رؤية أرقام هواتف العملاء',
+    canCancelOwnOrder: 'إلغاء طلباته قيد الانتظار'
+  },
+  driver: {
+    canAcceptOrder: 'الموافقة وقبول الطلبات المتاحة',
+    canRejectOrder: 'رفض الطلبات',
+    canMarkDelivered: 'تغيير حالة الطلب إلى (تم التسليم)',
+    canViewEarnings: 'رؤية الأجرة الإجمالية وحصته (50%)',
+    canSeeCustomerPhone: 'رؤية رقم هاتف العميل',
+    canUseWhatsApp: 'مراسلة المالك والعميل عبر واتساب'
+  },
+  customer: {
+    canPlaceOrder: 'السماح بإرسال طلبات توصيل جديدة',
+    canNegotiatePrice: 'اقتراح سعر ومفاوضة الأجرة (مثل إن درايف)',
+    canUseMap: 'استخدام الخريطة التفاعلية و الـ GPS',
+    canViewHistory: 'الاستعلام عن طلباته السابقة برقم الهاتف'
+  }
+};
+
+let state=load();
+let session=JSON.parse(sessionStorage.getItem('session')||'null');
+let currentTab='dashboard';
+let currentAuthTab='customer';
+
+let activeMap = {
+  instance: null, mode: 'pickup', pickup: null, dropoff: null,
+  pickupMarker: null, dropoffMarker: null, routeLayer: null,
+  distanceKm: 0, durationMin: 0, prefix: ''
+};
+
+function ensureDefaults(s){
+  if(!s.customers) s.customers=[];
+  if(!s.employees) s.employees=[];
+  if(!s.drivers) s.drivers=[];
+  if(!s.orders) s.orders=[];
+  if(!s.settings) s.settings={};
+  if(!s.settings.ownerUser) s.settings.ownerUser='atef';
+  if(!s.settings.ownerPin || s.settings.ownerPin==='0000') s.settings.ownerPin='8080';
+  if(!s.settings.ownerPhone) s.settings.ownerPhone='201274823330';
+  if(!s.settings.baseFare) s.settings.baseFare=10;
+  if(!s.settings.perKmFare) s.settings.perKmFare=5;
+  if(!s.settings.roleDefaults){
+    s.settings.roleDefaults = JSON.parse(JSON.stringify(DEFAULT_PERMS));
+  } else {
+    s.settings.roleDefaults.employee = Object.assign({}, DEFAULT_PERMS.employee, s.settings.roleDefaults.employee);
+    s.settings.roleDefaults.driver = Object.assign({}, DEFAULT_PERMS.driver, s.settings.roleDefaults.driver);
+    s.settings.roleDefaults.customer = Object.assign({}, DEFAULT_PERMS.customer, s.settings.roleDefaults.customer);
+  }
+  return s;
+}
+
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem(KEY));
+    if(s && s.settings) return ensureDefaults(s);
+    const old=JSON.parse(localStorage.getItem(LEGACY_KEY));
+    if(old && old.settings){
+      return ensureDefaults({
+        seq: old.seq || 1,
+        settings: { ownerPhone: old.settings.ownerPhone || '201274823330', ownerUser:'atef', ownerPin:'8080', baseFare:10, perKmFare:5, appLogo:'' },
+        customers: old.customers || [], employees: old.employees || [], drivers: old.drivers || [], orders: old.orders || []
+      });
+    }
+  }catch(e){}
+  return ensureDefaults({ seq:1, settings:{ownerPhone:'201274823330', ownerUser:'atef', ownerPin:'8080', baseFare:10, perKmFare:5, appLogo:''}, customers:[], employees:[], drivers:[], orders:[] });
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+
+function getEmpPerms(e){ return Object.assign({}, state.settings.roleDefaults.employee, e?.perms || {}); }
+function getDrvPerms(d){ return Object.assign({}, state.settings.roleDefaults.driver, d?.perms || {}); }
+function getCustPerms(c){ return Object.assign({}, state.settings.roleDefaults.customer, c?.perms || {}); }
+
+function getLogoSrc(){ return state.settings.appLogo || 'IMG-20260930-WA0001.jpg'; }
+function applyAppLogo(){
+  const src = getLogoSrc();
+  document.querySelectorAll('.js-app-logo').forEach(img => {
+    img.src = src; img.style.display = 'block';
+    if(img.nextElementSibling) img.nextElementSibling.style.display = 'none';
+  });
+}
+
+function resizeImage(file, maxSize, cb){
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    const img = new Image();
+    img.onload = function(){
+      const canvas = document.createElement('canvas');
+      let w = img.width, h = img.height;
+      if(w > h){ if(w > maxSize){ h = Math.round(h * maxSize / w); w = maxSize; } }
+      else { if(h > maxSize){ w = Math.round(w * maxSize / h); h = maxSize; } }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      cb(canvas.toDataURL('image/png', 0.9));
+    };
+    img.onerror = () => cb(ev.target.result);
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function normPhone(p){
+  let d=String(p||'').replace(/\D/g,'');
+  if(/^20\d{10}$/.test(d)) return d;
+  if(/^01\d{9}$/.test(d)) return '20'+d.slice(1);
+  return d;
+}
+const wa=(phone,text)=>`https://wa.me/${normPhone(phone)}?text=${encodeURIComponent(text)}`;
+const openWa=(phone,text)=>{ const a=document.createElement('a'); a.href=wa(phone,text); a.target='_blank'; a.click(); };
+function emp(id){ return state.employees.find(e=>e.id===id); }
+function drv(id){ return state.drivers.find(d=>d.id===id); }
+function cust(id){ return state.customers.find(c=>c.id===id); }
+
+function calc(distanceKm){
+  const s=state.settings, km = Math.max(0, +distanceKm || 0);
+  const total = round2((+s.baseFare || 10) + ((+s.perKmFare || 5) * km));
+  return { total, driverShare: round2(total * 0.50), employeeShare: round2(total * 0.25), ownerShare: round2(total * 0.25) };
+}
+function orderNo(){ return state.seq++; }
+
+function toggleAccordion(id){
+  const el = $(id);
+  if(el){
+    el.classList.toggle('active');
+    if(el.classList.contains('active') && activeMap.instance) setTimeout(()=>activeMap.instance.invalidateSize(), 180);
+  }
+}
+
+/* ================== الخريطة الدقيقة (مثل إن درايف) ================== */
+function haversineKm(lat1, lon1, lat2, lon2){
+  const R=6371, dLat=(lat2-lat1)*Math.PI/180, dLon=(lon2-lon1)*Math.PI/180;
+  const a=Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function initMapPicker(containerId, prefix, showCommissionSplit=false){
+  const box = $(containerId); if(!box) return;
+  if(activeMap.instance){ try{ activeMap.instance.remove(); }catch(e){} activeMap.instance = null; }
+  activeMap = { instance:null, mode:'pickup', pickup:null, dropoff:null, pickupMarker:null, dropoffMarker:null, routeLayer:null, distanceKm:0, durationMin:0, prefix };
+
+  box.innerHTML = `
+    <div class="map-mode-bar">
+      <button type="button" id="${prefix}BtnPickup" class="map-mode-btn active-pickup" onclick="setMapMode('pickup')">🟢 تحديد نقطة الانطلاق (من)</button>
+      <button type="button" id="${prefix}BtnDropoff" class="map-mode-btn" onclick="setMapMode('dropoff')">🔴 تحديد نقطة الوصول (إلى)</button>
+      <button type="button" class="ghost" onclick="useMyGPS()">📍 موقعي الحالي</button>
+    </div>
+    <div class="grid g2">
+      <div><label class="lbl">🟢 من (نقطة الانطلاق)</label><div class="row"><input id="${prefix}FromText" placeholder="ابحث باسم المنطقة أو اضغط على الخريطة" style="flex:1;"><button type="button" class="ghost" onclick="searchPlace('pickup')">🔍</button></div></div>
+      <div><label class="lbl">🔴 إلى (نقطة الوصول)</label><div class="row"><input id="${prefix}ToText" placeholder="ابحث باسم الوجهة أو اضغط على الخريطة" style="flex:1;"><button type="button" class="ghost" onclick="searchPlace('dropoff')">🔍</button></div></div>
+    </div>
+    <div id="${prefix}LeafletMap" class="map-box"></div>
+    <div id="${prefix}MapStatus" class="muted" style="font-size:12px;margin-top:6px;">💡 حدد نقطة (من) ثم (إلى) على الخريطة أو بالبحث لحساب المسافة بدقة.</div>
+    <div class="price-banner">
+      <div style="min-width:160px;flex:1;"><label class="lbl">المسافة الدقيقة (كم)</label><input id="${prefix}Dist" type="number" step="0.01" min="0" value="0" oninput="onManualDistChange()"></div>
+      <div><div class="muted" style="font-size:12px;">زمن الرحلة</div><b id="${prefix}DurText">-- دقيقة</b></div>
+      <div><div class="muted" style="font-size:12px;">السعر العادل (${state.settings.baseFare}ج + ${state.settings.perKmFare}ج/كم)</div><b id="${prefix}FairText" class="okc" style="font-size:18px;">${money(state.settings.baseFare)} ج.م</b></div>
+      ${showCommissionSplit ? `<div id="${prefix}SplitText" style="font-size:12px;color:#cbd5e1;">سائق (50%): <b class="okc">${money(state.settings.baseFare*0.5)}</b> | موظف (25%): <b class="mainc">${money(state.settings.baseFare*0.25)}</b> | مالك (25%): <b class="warnc">${money(state.settings.baseFare*0.25)}</b></div>` : ''}
+    </div>`;
+
+  if(typeof L === 'undefined'){
+    $(`${prefix}MapStatus`).innerHTML = '<span class="warnc">⚠️ تعذر تحميل الخريطة، يمكنك إدخال المنطقة والمسافة يدوياً.</span>';
+    return;
+  }
+  const map = L.map(`${prefix}LeafletMap`).setView([30.0444, 31.2357], 11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'&copy; OpenStreetMap'}).addTo(map);
+  map.on('click', async function(e){
+    const {lat, lng} = e.latlng, type = activeMap.mode;
+    setMapPoint(type, lat, lng, `${lat.toFixed(4)}, ${lng.toFixed(4)}`);
+    try{
+      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&accept-language=ar&lat=${lat}&lon=${lng}`);
+      const data = await res.json();
+      if(data && data.display_name) setMapPoint(type, lat, lng, data.display_name.split(',').slice(0,3).join('،'), false);
+    }catch(err){}
+    if(type === 'pickup' && !activeMap.dropoff) setMapMode('dropoff');
+  });
+  activeMap.instance = map;
+  setTimeout(()=>map.invalidateSize(), 200);
+}
+
+function setMapMode(mode){
+  activeMap.mode = mode;
+  const p = activeMap.prefix, b1 = $(`${p}BtnPickup`), b2 = $(`${p}BtnDropoff`);
+  if(b1 && b2){
+    b1.className = 'map-mode-btn' + (mode==='pickup' ? ' active-pickup' : '');
+    b2.className = 'map-mode-btn' + (mode==='dropoff' ? ' active-dropoff' : '');
+  }
+}
+function setMapPoint(type, lat, lng, label, triggerRoute=true){
+  const p = activeMap.prefix, map = activeMap.instance, pt = {lat, lng, label};
+  if(type === 'pickup'){
+    activeMap.pickup = pt; if($(`${p}FromText`)) $(`${p}FromText`).value = label;
+    if(map){ if(activeMap.pickupMarker) map.removeLayer(activeMap.pickupMarker); activeMap.pickupMarker = L.circleMarker([lat, lng], {radius:9, color:'#10b981', fillColor:'#10b981', fillOpacity:0.9}).addTo(map).bindPopup('🟢 نقطة الانطلاق').openPopup(); }
+  } else {
+    activeMap.dropoff = pt; if($(`${p}ToText`)) $(`${p}ToText`).value = label;
+    if(map){ if(activeMap.dropoffMarker) map.removeLayer(activeMap.dropoffMarker); activeMap.dropoffMarker = L.circleMarker([lat, lng], {radius:9, color:'#ef4444', fillColor:'#ef4444', fillOpacity:0.9}).addTo(map).bindPopup('🔴 نقطة الوصول').openPopup(); }
+  }
+  if(triggerRoute && activeMap.pickup && activeMap.dropoff) calculateExactRoute();
+}
+async function searchPlace(type){
+  const p = activeMap.prefix, q = ($(type==='pickup' ? `${p}FromText` : `${p}ToText`)?.value || '').trim();
+  if(!q) return alert('اكتب اسم المنطقة للبحث');
+  const statusEl = $(`${p}MapStatus`); if(statusEl) statusEl.textContent = '⏳ جاري البحث...';
+  try{
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&accept-language=ar&countrycodes=eg&limit=1&q=${encodeURIComponent(q)}`);
+    const arr = await res.json();
+    if(!arr || !arr.length){ if(statusEl) statusEl.innerHTML = '<span class="warnc">لم يتم العثور على الموقع، جرب الضغط على الخريطة.</span>'; return; }
+    const lat = parseFloat(arr[0].lat), lng = parseFloat(arr[0].lon), shortName = arr[0].display_name.split(',').slice(0,3).join('،');
+    if(activeMap.instance) activeMap.instance.setView([lat, lng], 14);
+    setMapPoint(type, lat, lng, shortName, true);
+    if(statusEl) statusEl.innerHTML = `<span class="okc">✅ تم تحديد: ${esc(shortName)}</span>`;
+  }catch(e){ if(statusEl) statusEl.innerHTML = '<span class="badc">تعذر البحث، اضغط على الخريطة مباشرة.</span>'; }
+}
+function useMyGPS(){
+  const p = activeMap.prefix, statusEl = $(`${p}MapStatus`);
+  if(!navigator.geolocation) return alert('الهاتف لا يدعم تحديد الموقع GPS');
+  if(statusEl) statusEl.textContent = '⏳ جاري تحديد موقعك الحالي...';
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    const {latitude:lat, longitude:lng} = pos.coords;
+    if(activeMap.instance) activeMap.instance.setView([lat, lng], 15);
+    setMapPoint('pickup', lat, lng, 'موقعي الحالي (GPS)', true); setMapMode('dropoff');
+    try{
+      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&accept-language=ar&lat=${lat}&lon=${lng}`);
+      const data = await res.json();
+      if(data && data.display_name) setMapPoint('pickup', lat, lng, data.display_name.split(',').slice(0,3).join('،'), false);
+    }catch(e){}
+    if(statusEl) statusEl.innerHTML = '<span class="okc">📍 تم تحديد موقعك، حدد الآن نقطة الوصول.</span>';
+  }, ()=>{ if(statusEl) statusEl.innerHTML = '<span class="badc">يرجى تفعيل صلاحية الموقع GPS.</span>'; }, {enableHighAccuracy:true, timeout:10000});
+}
+async function calculateExactRoute(){
+  const p = activeMap.prefix, a = activeMap.pickup, b = activeMap.dropoff; if(!a || !b) return;
+  const statusEl = $(`${p}MapStatus`); if(statusEl) statusEl.textContent = '🛣️ جاري حساب المسافة الفعلية...';
+  try{
+    const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson`);
+    const data = await res.json();
+    if(data && data.routes && data.routes.length){
+      const route = data.routes[0], km = round2(route.distance / 1000), mins = Math.max(1, Math.round(route.duration / 60));
+      activeMap.distanceKm = km; activeMap.durationMin = mins;
+      if(activeMap.instance){
+        if(activeMap.routeLayer) activeMap.instance.removeLayer(activeMap.routeLayer);
+        activeMap.routeLayer = L.geoJSON(route.geometry, {style:{color:'#0ea5e9', weight:5, opacity:0.85}}).addTo(activeMap.instance);
+        activeMap.instance.fitBounds(activeMap.routeLayer.getBounds(), {padding:[35,35]});
+      }
+      updateMapPricingUI(km, mins);
+      if(statusEl) statusEl.innerHTML = `<span class="okc">✅ المسافة الفعلية: ${km} كم (${mins} دقيقة)</span>`;
+      return;
+    }
+  }catch(e){}
+  const approxKm = round2(haversineKm(a.lat, a.lng, b.lat, b.lng) * 1.25), mins = Math.max(2, Math.round(approxKm * 2));
+  activeMap.distanceKm = approxKm; activeMap.durationMin = mins;
+  updateMapPricingUI(approxKm, mins);
+  if(statusEl) statusEl.innerHTML = `<span class="warnc">⚠️ المسافة التقديرية: ${approxKm} كم</span>`;
+}
+function updateMapPricingUI(km, mins){
+  const p = activeMap.prefix;
+  if($(`${p}Dist`)) $(`${p}Dist`).value = km;
+  if($(`${p}DurText`)) $(`${p}DurText`).textContent = mins ? `${mins} دقيقة` : '-- دقيقة';
+  const c = calc(km);
+  if($(`${p}FairText`)) $(`${p}FairText`).textContent = `${money(c.total)} ج.م`;
+  if($(`${p}SplitText`)) $(`${p}SplitText`).innerHTML = `سائق (50%): <b class="okc">${money(c.driverShare)}</b> | موظف (25%): <b class="mainc">${money(c.employeeShare)}</b> | مالك (25%): <b class="warnc">${money(c.ownerShare)}</b>`;
+}
+function onManualDistChange(){
+  const p = activeMap.prefix; activeMap.distanceKm = +($(`${p}Dist`)?.value || 0);
+  updateMapPricingUI(activeMap.distanceKm, activeMap.durationMin);
+}
+function readMapOrderData(){
+  const p = activeMap.prefix;
+  return {
+    from: ($(`${p}FromText`)?.value || '').trim(),
+    to: ($(`${p}ToText`)?.value || '').trim(),
+    distanceKm: +($(`${p}Dist`)?.value || 0),
+    pickupCoords: activeMap.pickup ? `${activeMap.pickup.lat},${activeMap.pickup.lng}` : '',
+    dropoffCoords: activeMap.dropoff ? `${activeMap.dropoff.lat},${activeMap.dropoff.lng}` : ''
+  };
+}
+
+/* ================== واجهة العميل وصلاحياتها ================== */
+function refreshCustomerPermPreview(){
+  const phone = normPhone($('cPhone')?.value || '');
+  const existing = /^20\d{10}$/.test(phone) ? state.customers.find(c=>c.phone===phone) : null;
+  const cp = getCustPerms(existing);
+  const blocked = (existing && existing.active === false) || !cp.canPlaceOrder;
+
+  $('custBlockedAlert').classList.toggle('hidden', !blocked);
+  $('btnSubmitCustOrder').disabled = blocked;
+  $('btnSubmitCustOrder').style.opacity = blocked ? '0.45' : '1';
+  $('cOfferWrap').classList.toggle('hidden', !cp.canNegotiatePrice);
+  $('btnCustHistory').classList.toggle('hidden', !cp.canViewHistory);
+
+  if(cp.canUseMap){
+    $('custMapBox').classList.remove('hidden');
+    $('custManualRouteBox').classList.add('hidden');
+    if(!activeMap.instance && currentAuthTab==='customer') setTimeout(()=>initMapPicker('custMapBox', 'cMap', false), 60);
+  } else {
+    $('custMapBox').classList.add('hidden');
+    $('custManualRouteBox').classList.remove('hidden');
+  }
+}
+
+function toggleCustHistory(){
+  $('custHistoryPanel').classList.toggle('hidden');
+  const p = $('cPhone').value.trim();
+  if(p && !$('custHistPhone').value) $('custHistPhone').value = p;
+}
+function searchCustomerHistory(){
+  const phone = normPhone($('custHistPhone').value);
+  if(!/^20\d{10}$/.test(phone)) return alert('أدخل رقم هاتف مصري صحيح');
+  const existing = state.customers.find(c=>c.phone===phone);
+  const cp = getCustPerms(existing);
+  if(!cp.canViewHistory) return alert('صلاحية استعراض الطلبات غير مفعلة لهذا الحساب');
+  const list = state.orders.filter(o=>o.customerPhone===phone);
+  $('custHistResult').innerHTML = list.length ? `
+    <div class="table-wrap"><table><thead><tr><th>#</th><th>من ⟵ إلى</th><th>الأجرة</th><th>الحالة</th></tr></thead>
+    <tbody>${list.map(o=>`<tr><td>#${o.id}</td><td>${esc(o.from)} ⟵ ${esc(o.to)}</td><td>${money(o.total)} ج.م</td><td><span class="pill">${esc(o.negotiationStatus)}</span> (${o.status==='delivered'?'تم التسليم':o.status==='accepted'?'مقبول':o.status==='cancelled'?'ملغي':'قيد المراجعة'})</td></tr>`).join('')}</tbody></table></div>
+  ` : '<p class="muted">لا توجد طلبات مسجلة لهذا الرقم.</p>';
+}
+
+function switchAuthTab(tab){
+  currentAuthTab = tab;
+  $('authTabCustomer').classList.toggle('active', tab==='customer');
+  $('authTabStaff').classList.toggle('active', tab==='staff');
+  $('authTabOwner').classList.toggle('active', tab==='owner');
+  $('authPaneCustomer').classList.toggle('hidden', tab!=='customer');
+  $('authPaneStaff').classList.toggle('hidden', tab!=='staff');
+  $('authPaneOwner').classList.toggle('hidden', tab!=='owner');
+  if(tab==='customer'){
+    refreshCustomerPermPreview();
+    if(getCustPerms(null).canUseMap) setTimeout(()=>initMapPicker('custMapBox', 'cMap', false), 60);
+  }
+}
+
+function loginOwner(){
+  const u = ($('ownerUser').value || '').trim(), p = $('ownerPin').value || '';
+  if(u === String(state.settings.ownerUser) && p === String(state.settings.ownerPin)){
+    session={role:'owner'}; sessionStorage.setItem('session',JSON.stringify(session)); boot();
+  } else alert('اسم المستخدم أو كلمة المرور غير صحيحة');
+}
+
+function toggleStaffPinInput(){
+  const val = $('userLoginSelect').value;
+  if(!val){ $('staffPinWrap').classList.add('hidden'); return; }
+  const [role, idStr] = val.split('_');
+  const user = role==='employee' ? emp(+idStr) : drv(+idStr);
+  $('staffPinWrap').classList.toggle('hidden', !(user && user.pin));
+  if($('staffPinInput')) $('staffPinInput').value = '';
+}
+
+function loginUser(){
+  const val = $('userLoginSelect').value;
+  if(!val) return alert('اختر مستخدماً');
+  const [role, idStr] = val.split('_');
+  const user = role==='employee' ? emp(+idStr) : drv(+idStr);
+  if(!user || !user.active) return alert('هذا الحساب موقوف حالياً');
+  if(user.pin && ($('staffPinInput').value || '') !== String(user.pin)){
+    return alert('رمز الدخول غير صحيح');
+  }
+  session={role: role, id: +idStr};
+  sessionStorage.setItem('session',JSON.stringify(session)); boot();
+}
+function logout(){ sessionStorage.removeItem('session'); location.reload(); }
+
+function submitCustomerOrder(){
+  const name = $('cName').value.trim(), phone = normPhone($('cPhone').value), address = $('cAddress').value.trim();
+  if(!name || !/^20\d{10}$/.test(phone)) return alert('يرجى إدخال اسم العميل ورقم هاتف مصري صحيح');
+
+  let existingCust = state.customers.find(c=>c.phone===phone);
+  const cp = getCustPerms(existingCust);
+  if((existingCust && existingCust.active === false) || !cp.canPlaceOrder){
+    return alert('عذراً، غير مسموح لهذا الحساب بإرسال طلبات جديدة');
+  }
+
+  let mapData;
+  if(cp.canUseMap){
+    mapData = readMapOrderData();
+  } else {
+    mapData = { from: $('cManFrom').value.trim(), to: $('cManTo').value.trim(), distanceKm: +($('cManDist').value||0), pickupCoords:'', dropoffCoords:'' };
+  }
+  if(!mapData.from || !mapData.to || mapData.distanceKm <= 0) return alert('يرجى تحديد نقطتي الانطلاق والوصول والمسافة');
+
+  const offer = cp.canNegotiatePrice ? (+($('cOffer').value || 0)) : 0;
+  const notes = $('cNotes').value.trim();
+
+  if(existingCust){ existingCust.name = name; existingCust.address = address || existingCust.address; }
+  else { existingCust = {id: Date.now(), name, phone, address, active:true, createdAt: nowISO()}; state.customers.unshift(existingCust); }
+
+  const c = calc(mapData.distanceKm);
+  const order = {
+    id: orderNo(), source: 'customer', customerId: existingCust.id,
+    customerName: name, customerPhone: phone, customerAddress: address,
+    employeeId: null, driverId: null, from: mapData.from, to: mapData.to,
+    pickupCoords: mapData.pickupCoords, dropoffCoords: mapData.dropoffCoords,
+    distanceKm: mapData.distanceKm, customerOffer: offer || c.total, fairPrice: c.total,
+    notes, negotiationStatus: 'طلب عميل جديد', status: 'pending', createdAt: nowISO(), ...c
+  };
+  state.orders.unshift(order); save();
+
+  const waUrl = wa(state.settings.ownerPhone, buildOwnerOnlyCustomerMsg(order));
+  $('custOrderConfirm').classList.remove('hidden');
+  $('custOrderConfirm').innerHTML = `<h3 class="okc">✅ تم تسجيل طلبك بنجاح (رقم #${order.id})</h3><p>سيتم إرسال الطلب إلى <b>المالك فقط</b> عبر واتساب.</p><a href="${waUrl}" target="_blank"><button type="button" class="ok">📲 فتح واتساب المالك الآن</button></a>`;
+  openWa(state.settings.ownerPhone, buildOwnerOnlyCustomerMsg(order));
+}
+
+function buildOwnerOnlyCustomerMsg(o){
+  let msg = `🛍️ *طلب توصيل جديد من عميل (#${o.id})*\n👤 العميل: ${o.customerName}\n📞 الهاتف: ${o.customerPhone}\n`;
+  if(o.customerAddress) msg += `🏠 العنوان: ${o.customerAddress}\n`;
+  msg += `🟢 من: ${o.from}\n`; if(o.pickupCoords) msg += `📍 خريطة الانطلاق: https://maps.google.com/?q=${o.pickupCoords}\n`;
+  msg += `🔴 إلى: ${o.to}\n`; if(o.dropoffCoords) msg += `📍 خريطة الوصول: https://maps.google.com/?q=${o.dropoffCoords}\n`;
+  msg += `🛣️ المسافة: ${o.distanceKm} كم\n💰 السعر العادل: ${money(o.fairPrice)} ج.م\n`;
+  if(o.customerOffer && o.customerOffer !== o.fairPrice) msg += `💵 عرض العميل: ${money(o.customerOffer)} ج.م\n`;
+  if(o.notes) msg += `📝 ملاحظات: ${o.notes}\n`;
+  return msg;
+}
+
+function seedDemo(){
+  if(state.employees.length || state.drivers.length || state.orders.length){ if(!confirm('سيتم إضافة بيانات تجريبية. متابعة؟')) return; }
+  const a={id:Date.now()+1,name:'محمود حسن',phone:'201012345678',address:'القاهرة',notes:'موظف أول',photo:'',pin:'',active:true,createdAt:nowISO()};
+  const d1={id:Date.now()+2,name:'إبراهيم سعيد',phone:'201098765432',car:'موتوسيكل',address:'الجيزة',photo:'',pin:'',active:true,createdAt:nowISO()};
+  const cu={id:Date.now()+3,name:'أحمد علي',phone:'201112223334',address:'المعادي',active:true,createdAt:nowISO()};
+  state.employees.push(a); state.drivers.push(d1); state.customers.push(cu);
+  const c = calc(6);
+  state.orders.unshift({ id: orderNo(), source:'employee', employeeId: a.id, driverId: d1.id, customerId: cu.id, customerName: cu.name, customerPhone: cu.phone, from: 'المعادي', to: 'التجمع الخامس', distanceKm: 6, customerOffer: c.total, fairPrice: c.total, negotiationStatus: 'قيد المفاوضة', status: 'pending', createdAt: nowISO(), ...c });
+  save(); fillUserLogin(); alert('تمت التعبئة التجريبية بنجاح');
+}
+
+function fillUserLogin(){
+  const q = ($('staffSearchInput')?.value || '').trim().toLowerCase();
+  const activeEmps = state.employees.filter(e=>e.active && (!q || e.name.toLowerCase().includes(q) || (e.phone||'').includes(q)));
+  const activeDrvs = state.drivers.filter(d=>d.active && (!q || d.name.toLowerCase().includes(q) || (d.phone||'').includes(q)));
+  let html = '';
+  if(activeEmps.length) html += `<optgroup label="الموظفون">` + activeEmps.map(e=>`<option value="employee_${e.id}">موظف: ${esc(e.name)}</option>`).join('') + `</optgroup>`;
+  if(activeDrvs.length) html += `<optgroup label="السائقون">` + activeDrvs.map(d=>`<option value="driver_${d.id}">سائق: ${esc(d.name)}</option>`).join('') + `</optgroup>`;
+  $('userLoginSelect').innerHTML = html || '<option value="">لا توجد نتائج مطابقة</option>';
+  toggleStaffPinInput();
+}
+
+function boot(){
+  applyAppLogo(); fillUserLogin();
+  if(!session){ $('loginScreen').classList.remove('hidden'); $('app').classList.add('hidden'); switchAuthTab(currentAuthTab); return; }
+  $('loginScreen').classList.add('hidden'); $('app').classList.remove('hidden');
+  if(session.role==='owner'){ $('ownerTabs').classList.remove('hidden'); $('who').textContent='إدارة عامة - مكتب عاطف وهبة'; renderOwner(); }
+  else if(session.role==='employee'){ $('ownerTabs').classList.add('hidden'); $('who').textContent='موظف: '+esc(emp(session.id)?.name||''); renderEmployeePortal(); }
+  else if(session.role==='driver'){ $('ownerTabs').classList.add('hidden'); $('who').textContent='سائق: '+esc(drv(session.id)?.name||''); renderDriverPortal(); }
+}
+
+function setTab(t){
+  currentTab=t;
+  document.querySelectorAll('#ownerTabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  renderOwner();
+}
+function renderOwner(){
+  if(currentTab==='dashboard') return renderDashboard();
+  if(currentTab==='customers') return renderCustomers();
+  if(currentTab==='employees') return renderEmployees();
+  if(currentTab==='drivers') return renderDrivers();
+  if(currentTab==='orders') return renderOrders();
+  if(currentTab==='permissions') return renderPermissionsTab();
+  renderReports();
+}
+
+function renderDashboard(){
+  const valid = state.orders.filter(o=>o.status!=='cancelled' && o.status!=='rejected');
+  $('tabContent').innerHTML=`
+  <div class="grid g4">
+    <div class="card"><div class="muted">إجمالي الطلبات الفعالة</div><h2>${valid.length}</h2><small class="muted">العملاء: ${state.customers.length}</small></div>
+    <div class="card"><div class="muted">حصة السائقين (50%)</div><h2>${money(valid.reduce((a,o)=>a+(+o.driverShare||0),0))} ج.م</h2></div>
+    <div class="card"><div class="muted">حصة الموظفين (25%)</div><h2>${money(valid.reduce((a,o)=>a+(+o.employeeShare||0),0))} ج.م</h2></div>
+    <div class="card"><div class="muted">صافي المالك (25%)</div><h2 class="okc">${money(valid.reduce((a,o)=>a+(+o.ownerShare||0),0))} ج.م</h2></div>
+  </div>
+  <div class="card">
+    <h3>📌 إجراءات سريعة</h3>
+    <div class="row" style="margin-top:12px;">
+      <button class="accent" onclick="notifyAllDriversWhatsApp()">📢 إشعار جماعي للسائقين</button>
+      <button class="ok" onclick="setTab('orders')">📦 مراجعة الطلبات</button>
+      <button class="warn" onclick="setTab('permissions')">🛡️ إدارة الصلاحيات</button>
+      <button class="ghost" onclick="setTab('reports')">🎨 تغيير شعار التطبيق</button>
+    </div>
+  </div>`;
+}
+
+/* ================== العملاء ================== */
+function renderCustomers(){
+  $('tabContent').innerHTML=`
+    <div class="accordion-header" onclick="toggleAccordion('addCustSection')"><span>➕ إضافة عميل جديد</span><span>▼</span></div>
+    <div id="addCustSection" class="accordion-content card">
+      <div class="grid g3">
+        <input id="mCustName" placeholder="اسم العميل الكامل">
+        <input id="mCustPhone" class="num" placeholder="رقم واتساب (01xxxxxxxxx)">
+        <input id="mCustAddr" placeholder="العنوان بالتفصيل">
+      </div>
+      <div style="margin-top:12px;"><button class="ok" onclick="addCustomerManual()">حفظ العميل</button></div>
+    </div>
+    <div class="card">
+      <div class="row space" style="margin-bottom:12px;">
+        <h3>قائمة العملاء المسجلين (${state.customers.length})</h3>
+        <div class="search-box">
+          <input id="custSearch" placeholder="ابحث بالاسم أو الهاتف..." onkeydown="if(event.key==='Enter') renderCustomerTable()">
+          <button onclick="renderCustomerTable()">🔍 بحث</button>
+          <button class="ghost" onclick="$('custSearch').value='';renderCustomerTable()">✖</button>
+        </div>
+      </div>
+      <div id="custTableContainer" class="table-wrap"></div>
+    </div>`;
+  renderCustomerTable();
+}
+function renderCustomerTable(){
+  const q=($('custSearch')?.value||'').trim().toLowerCase();
+  const list=state.customers.filter(c=>!q || (c.name||'').toLowerCase().includes(q) || (c.phone||'').includes(q));
+  $('custTableContainer').innerHTML=`
+  <table>
+    <thead><tr><th>الاسم</th><th>الهاتف</th><th>العنوان</th><th>الحالة</th><th>الطلبات</th><th>إجراءات</th></tr></thead>
+    <tbody>
+      ${list.map(c=>`<tr>
+        <td><b>${esc(c.name)}</b></td><td class="num">${esc(c.phone)}</td><td>${esc(c.address||'-')}</td>
+        <td>${c.active===false?'<span class="badc">محظور</span>':'<span class="okc">مسموح</span>'}</td>
+        <td><span class="pill">${state.orders.filter(o=>o.customerId===c.id || o.customerPhone===c.phone).length}</span></td>
+        <td><div class="row">
+          <button class="accent" onclick="openPermModal('customer', ${c.id})">🛡️ صلاحيات</button>
+          <button class="ghost" onclick="openWa('${esc(c.phone)}', 'مرحباً بك يا ${esc(c.name)} من مكتب عاطف وهبة')">💬 واتساب</button>
+          <button class="bad" onclick="deleteCust(${c.id})">حذف</button>
+        </div></td>
+      </tr>`).join('')||'<tr><td colspan="6" style="text-align:center;">لا يوجد عملاء مطابقون</td></tr>'}
+    </tbody>
+  </table>`;
+}
+function addCustomerManual(){
+  const name=$('mCustName').value.trim(), phone=normPhone($('mCustPhone').value), address=$('mCustAddr').value.trim();
+  if(!name || !/^20\d{10}$/.test(phone)) return alert('أدخل اسم العميل ورقم هاتف صحيح');
+  state.customers.unshift({id:Date.now(), name, phone, address, active:true, createdAt:nowISO()}); save(); renderCustomers();
+}
+function deleteCust(id){ if(confirm('حذف العميل؟')){ state.customers=state.customers.filter(x=>x.id!==id); save(); renderCustomers(); } }
+
+/* ================== الموظفون ================== */
+function renderEmployees(){
+  $('tabContent').innerHTML=`
+    <div class="accordion-header" onclick="toggleAccordion('addEmpSection')"><span>➕ إضافة موظف جديد (بيانات وصورة ورمز دخول)</span><span>▼</span></div>
+    <div id="addEmpSection" class="accordion-content card">
+      <div class="grid g3">
+        <input id="empName" placeholder="الاسم الكامل">
+        <input id="empPhone" class="num" placeholder="رقم واتساب (01xxxxxxxxx)">
+        <input id="empAddress" placeholder="العنوان بالتفصيل">
+        <input id="empNotes" placeholder="ملاحظات أو الوظيفة">
+        <input id="empPin" type="password" placeholder="رمز دخول اختياري للموظف">
+        <div><label class="lbl">الصورة الشخصية:</label><input id="empPhotoFile" type="file" accept="image/*"></div>
+      </div>
+      <div style="margin-top:15px;"><button class="ok" onclick="addEmployee()">حفظ بيانات الموظف</button></div>
+    </div>
+    <div class="card">
+      <div class="row space" style="margin-bottom:12px;">
+        <h3>قائمة الموظفين (${state.employees.length})</h3>
+        <div class="search-box">
+          <input id="empSearch" placeholder="ابحث عن موظف بالاسم أو الهاتف أو العنوان..." onkeydown="if(event.key==='Enter') renderEmployeeTable()">
+          <button onclick="renderEmployeeTable()">🔍 بحث</button>
+          <button class="ghost" onclick="$('empSearch').value='';renderEmployeeTable()">✖</button>
+        </div>
+      </div>
+      <div id="empTableContainer" class="table-wrap"></div>
+    </div>`;
+  renderEmployeeTable();
+}
+function renderEmployeeTable(){
+  const q=($('empSearch')?.value||'').trim().toLowerCase();
+  const list=state.employees.filter(e=>!q || (e.name||'').toLowerCase().includes(q) || (e.phone||'').includes(q) || (e.address||'').toLowerCase().includes(q) || (e.notes||'').toLowerCase().includes(q));
+  $('empTableContainer').innerHTML=`
+  <table>
+    <thead><tr><th>الصورة</th><th>الاسم والبيانات</th><th>الهاتف</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+    <tbody>
+      ${list.map(e=>`<tr>
+        <td><img src="${e.photo || getLogoSrc()}" class="avatar" onerror="this.style.display='none'"></td>
+        <td><b>${esc(e.name)}</b><br><small class="muted">${esc(e.notes||'-')} ${e.pin?'| 🔐 برمز':''}</small></td>
+        <td class="num">${esc(e.phone)}</td>
+        <td>${e.active?'<span class="okc">نشط</span>':'<span class="badc">موقوف</span>'}</td>
+        <td><div class="row">
+          <button class="accent" onclick="openPermModal('employee', ${e.id})">🛡️ صلاحيات</button>
+          <button class="${e.active?'warn':'ok'}" onclick="toggleEmpStatus(${e.id})">${e.active?'إيقاف':'تفعيل'}</button>
+          <button class="ghost" onclick="openWa('${esc(e.phone)}', 'مرحباً بك يا ${esc(e.name)}')">💬 واتساب</button>
+          <button class="bad" onclick="deleteEmp(${e.id})">حذف</button>
+        </div></td>
+      </tr>`).join('')||'<tr><td colspan="5" style="text-align:center;">لا يوجد موظفون مطابقون</td></tr>'}
+    </tbody>
+  </table>`;
+}
+function addEmployee(){
+  const name=$('empName').value.trim(), phone=normPhone($('empPhone').value), address=$('empAddress').value.trim(), notes=$('empNotes').value.trim(), pin=$('empPin').value.trim(), fileInput=$('empPhotoFile');
+  if(!name || !/^20\d{10}$/.test(phone)) return alert('أدخل الاسم ورقم واتساب مصري صحيح');
+  const finish=(photo)=>{ state.employees.push({id:Date.now(), name, phone, address, notes, pin, photo, active:true, createdAt:nowISO()}); save(); fillUserLogin(); renderEmployees(); alert('تم إضافة الموظف'); };
+  if(fileInput.files && fileInput.files[0]) resizeImage(fileInput.files[0], 250, finish);
+  else finish('');
+}
+function toggleEmpStatus(id){ const e=emp(id); if(e){ e.active=!e.active; save(); fillUserLogin(); renderEmployeeTable(); } }
+function deleteEmp(id){ if(confirm('حذف الموظف؟')){ state.employees=state.employees.filter(x=>x.id!==id); save(); fillUserLogin(); renderEmployees(); } }
+
+/* ================== السائقون ================== */
+function renderDrivers(){
+  $('tabContent').innerHTML=`
+    <div class="accordion-header" onclick="toggleAccordion('addDrvSection')"><span>🛵 إضافة سائق جديد (بيانات وصورة ورمز دخول)</span><span>▼</span></div>
+    <div id="addDrvSection" class="accordion-content card">
+      <div class="grid g3">
+        <input id="drvName" placeholder="اسم السائق الكامل">
+        <input id="drvPhone" class="num" placeholder="رقم واتساب (01xxxxxxxxx)">
+        <input id="drvCar" placeholder="وسيلة النقل (موتوسيكل/سكوتر/سيارة)">
+        <input id="drvAddress" placeholder="العنوان بالتفصيل">
+        <input id="drvPin" type="password" placeholder="رمز دخول اختياري للسائق">
+        <div><label class="lbl">الصورة الشخصية:</label><input id="drvPhotoFile" type="file" accept="image/*"></div>
+      </div>
+      <div style="margin-top:15px;"><button class="ok" onclick="addDriver()">حفظ بيانات السائق</button></div>
+    </div>
+    <div class="card">
+      <div class="row space" style="margin-bottom:12px;">
+        <h3>قائمة السائقين (${state.drivers.length})</h3>
+        <div class="search-box">
+          <input id="drvSearch" placeholder="ابحث عن سائق بالاسم أو الهاتف أو المركبة..." onkeydown="if(event.key==='Enter') renderDriverTable()">
+          <button onclick="renderDriverTable()">🔍 بحث</button>
+          <button class="ghost" onclick="$('drvSearch').value='';renderDriverTable()">✖</button>
+        </div>
+      </div>
+      <div id="drvTableContainer" class="table-wrap"></div>
+    </div>`;
+  renderDriverTable();
+}
+function renderDriverTable(){
+  const q=($('drvSearch')?.value||'').trim().toLowerCase();
+  const list=state.drivers.filter(d=>!q || (d.name||'').toLowerCase().includes(q) || (d.phone||'').includes(q) || (d.car||'').toLowerCase().includes(q) || (d.address||'').toLowerCase().includes(q));
+  $('drvTableContainer').innerHTML=`
+  <table>
+    <thead><tr><th>الصورة</th><th>الاسم والوسيلة</th><th>الهاتف</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+    <tbody>
+      ${list.map(d=>`<tr>
+        <td><img src="${d.photo || getLogoSrc()}" class="avatar" onerror="this.style.display='none'"></td>
+        <td><b>${esc(d.name)}</b><br><small class="muted">${esc(d.car||'عادي')} ${d.pin?'| 🔐 برمز':''}</small></td>
+        <td class="num">${esc(d.phone)}</td>
+        <td>${d.active?'<span class="okc">نشط</span>':'<span class="badc">موقوف</span>'}</td>
+        <td><div class="row">
+          <button class="accent" onclick="openPermModal('driver', ${d.id})">🛡️ صلاحيات</button>
+          <button class="${d.active?'warn':'ok'}" onclick="toggleDrvStatus(${d.id})">${d.active?'إيقاف':'تفعيل'}</button>
+          <button class="ghost" onclick="openWa('${esc(d.phone)}', 'مرحباً كابتن ${esc(d.name)}، يوجد طلبات توصيل متاحة.')">💬 واتساب</button>
+          <button class="bad" onclick="deleteDrv(${d.id})">حذف</button>
+        </div></td>
+      </tr>`).join('')||'<tr><td colspan="5" style="text-align:center;">لا يوجد سائقون مطابقون</td></tr>'}
+    </tbody>
+  </table>`;
+}
+function addDriver(){
+  const name=$('drvName').value.trim(), phone=normPhone($('drvPhone').value), car=$('drvCar').value.trim(), address=$('drvAddress').value.trim(), pin=$('drvPin').value.trim(), fileInput=$('drvPhotoFile');
+  if(!name || !/^20\d{10}$/.test(phone)) return alert('أدخل الاسم ورقم واتساب مصري صحيح');
+  const finish=(photo)=>{ state.drivers.push({id:Date.now(), name, phone, car, address, pin, photo, active:true, createdAt:nowISO()}); save(); fillUserLogin(); renderDrivers(); alert('تم إضافة السائق'); };
+  if(fileInput.files && fileInput.files[0]) resizeImage(fileInput.files[0], 250, finish);
+  else finish('');
+}
+function toggleDrvStatus(id){ const d=drv(id); if(d){ d.active=!d.active; save(); fillUserLogin(); renderDriverTable(); } }
+function deleteDrv(id){ if(confirm('حذف السائق؟')){ state.drivers=state.drivers.filter(x=>x.id!==id); save(); fillUserLogin(); renderDrivers(); } }
+function notifyAllDriversWhatsApp(){
+  const activeDrvs = state.drivers.filter(d=>d.active); if(!activeDrvs.length) return alert('لا يوجد سائقون نشطون');
+  activeDrvs.forEach(d=>openWa(d.phone, `🚨 تنبيه من مكتب عاطف وهبة: يوجد طلب توصيل جديد متاح، يرجى المراجعة.`));
+}
+
+/* ================== إدارة الصلاحيات الشاملة (تبويب + نافذة) ================== */
+function renderPermissionsTab(){
+  const rd = state.settings.roleDefaults;
+  $('tabContent').innerHTML=`
+    <div class="grid g3">
+      <div class="card">
+        <h3>👥 صلاحيات الموظفين (الافتراضية)</h3>
+        <div style="margin:12px 0;">
+          ${Object.keys(PERM_LABELS.employee).map(k=>`
+            <label class="perm-item"><span>${PERM_LABELS.employee[k]}</span><input type="checkbox" id="def_emp_${k}" ${rd.employee[k]?'checked':''}></label>
+          `).join('')}
+        </div>
+        <div class="row">
+          <button class="ok" style="flex:1;" onclick="saveRoleDefaults('employee', false)">حفظ</button>
+          <button class="accent" style="flex:1;" onclick="saveRoleDefaults('employee', true)">تطبيق على الجميع</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🛵 صلاحيات السائقين (الافتراضية)</h3>
+        <div style="margin:12px 0;">
+          ${Object.keys(PERM_LABELS.driver).map(k=>`
+            <label class="perm-item"><span>${PERM_LABELS.driver[k]}</span><input type="checkbox" id="def_drv_${k}" ${rd.driver[k]?'checked':''}></label>
+          `).join('')}
+        </div>
+        <div class="row">
+          <button class="ok" style="flex:1;" onclick="saveRoleDefaults('driver', false)">حفظ</button>
+          <button class="accent" style="flex:1;" onclick="saveRoleDefaults('driver', true)">تطبيق على الجميع</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🛍️ صلاحيات العملاء (الافتراضية)</h3>
+        <div style="margin:12px 0;">
+          ${Object.keys(PERM_LABELS.customer).map(k=>`
+            <label class="perm-item"><span>${PERM_LABELS.customer[k]}</span><input type="checkbox" id="def_cust_${k}" ${rd.customer[k]?'checked':''}></label>
+          `).join('')}
+        </div>
+        <div class="row">
+          <button class="ok" style="flex:1;" onclick="saveRoleDefaults('customer', false)">حفظ</button>
+          <button class="accent" style="flex:1;" onclick="saveRoleDefaults('customer', true)">تطبيق على الجميع</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row space" style="margin-bottom:12px;">
+        <h3>🔑 تخصيص صلاحيات فردية لكل مستخدم</h3>
+        <div class="row" style="flex:1;max-width:560px;">
+          <select id="permFilterRole" style="width:auto;" onchange="renderPermUsersTable()">
+            <option value="all">جميع الفئات</option>
+            <option value="employee">الموظفون</option>
+            <option value="driver">السائقون</option>
+            <option value="customer">العملاء</option>
+          </select>
+          <input id="permSearch" placeholder="بحث بالاسم أو الهاتف..." style="flex:1;" onkeydown="if(event.key==='Enter') renderPermUsersTable()">
+          <button onclick="renderPermUsersTable()">🔍 بحث</button>
+        </div>
+      </div>
+      <div id="permUsersTable" class="table-wrap"></div>
+    </div>
+  `;
+  renderPermUsersTable();
+}
+
+function saveRoleDefaults(role, applyAll){
+  const prefix = role==='employee' ? 'def_emp_' : role==='driver' ? 'def_drv_' : 'def_cust_';
+  const updated = {};
+  Object.keys(PERM_LABELS[role]).forEach(k=>{ updated[k] = !!$(prefix + k)?.checked; });
+  state.settings.roleDefaults[role] = updated;
+  if(applyAll){
+    const list = role==='employee' ? state.employees : role==='driver' ? state.drivers : state.customers;
+    list.forEach(u => { u.perms = Object.assign({}, updated); });
+  }
+  save();
+  alert(applyAll ? 'تم حفظ وتطبيق الصلاحيات على الجميع بنجاح' : 'تم حفظ الصلاحيات الافتراضية بنجاح');
+  renderPermUsersTable();
+}
+
+function renderPermUsersTable(){
+  const roleF = $('permFilterRole')?.value || 'all';
+  const q = ($('permSearch')?.value || '').trim().toLowerCase();
+  const rows = [];
+
+  if(roleF==='all' || roleF==='employee'){
+    state.employees.forEach(e => rows.push({role:'employee', roleLabel:'موظف', item:e, perms:getEmpPerms(e)}));
+  }
+  if(roleF==='all' || roleF==='driver'){
+    state.drivers.forEach(d => rows.push({role:'driver', roleLabel:'سائق', item:d, perms:getDrvPerms(d)}));
+  }
+  if(roleF==='all' || roleF==='customer'){
+    state.customers.forEach(c => rows.push({role:'customer', roleLabel:'عميل', item:c, perms:getCustPerms(c)}));
+  }
+
+  const filtered = rows.filter(r => !q || (r.item.name||'').toLowerCase().includes(q) || (r.item.phone||'').includes(q));
+  $('permUsersTable').innerHTML = `
+  <table>
+    <thead><tr><th>الفئة</th><th>الاسم</th><th>الهاتف</th><th>حالة الحساب</th><th>الصلاحيات المفعلة</th><th>تحكم</th></tr></thead>
+    <tbody>
+      ${filtered.map(r => {
+        const enabledCount = Object.values(r.perms).filter(Boolean).length;
+        const totalCount = Object.keys(PERM_LABELS[r.role]).length;
+        const isActive = r.item.active !== false;
+        return `<tr>
+          <td><span class="pill">${r.roleLabel}</span></td>
+          <td><b>${esc(r.item.name)}</b></td>
+          <td class="num">${esc(r.item.phone)}</td>
+          <td>${isActive ? '<span class="okc">نشط</span>' : '<span class="badc">موقوف/محظور</span>'}</td>
+          <td><span class="pill okc">${enabledCount} / ${totalCount}</span> ${r.item.perms?'<small class="warnc">(مخصص)</small>':''}</td>
+          <td><button class="accent" onclick="openPermModal('${r.role}', ${r.item.id})">🛡️ تعديل الصلاحيات</button></td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="6" style="text-align:center;">لا توجد بيانات مطابقة</td></tr>'}
+    </tbody>
+  </table>`;
+}
+
+function openPermModal(role, id){
+  const user = role==='employee' ? emp(id) : role==='driver' ? drv(id) : cust(id);
+  if(!user) return;
+  const currentPerms = role==='employee' ? getEmpPerms(user) : role==='driver' ? getDrvPerms(user) : getCustPerms(user);
+  const roleName = role==='employee' ? 'موظف' : role==='driver' ? 'سائق' : 'عميل';
+
+  $('permModalTitle').textContent = `🛡️ صلاحيات (${roleName}): ${user.name}`;
+  $('permModalBody').innerHTML = `
+    <label class="perm-item" style="border-color:var(--main);">
+      <span><b>تفعيل الحساب (السماح بالدخول والعمل)</b></span>
+      <input type="checkbox" id="mp_active" ${user.active!==false?'checked':''}>
+    </label>
+    ${role !== 'customer' ? `
+    <div style="margin:10px 0 14px;">
+      <label class="lbl">🔐 رمز دخول خاص (اتركه فارغاً للدخول بدون رمز)</label>
+      <input id="mp_pin" type="text" value="${esc(user.pin||'')}" placeholder="مثال: 1234">
+    </div>` : ''}
+    <div style="margin:10px 0;">
+      ${Object.keys(PERM_LABELS[role]).map(k=>`
+        <label class="perm-item"><span>${PERM_LABELS[role][k]}</span><input type="checkbox" id="mp_${k}" ${currentPerms[k]?'checked':''}></label>
+      `).join('')}
+    </div>
+    <div class="row" style="margin-top:14px;">
+      <button class="ok" style="flex:1;" onclick="saveUserModalPerms('${role}', ${id})">💾 حفظ الصلاحيات</button>
+      <button class="ghost" onclick="resetUserPermsToDefault('${role}', ${id})">افتراضي الفئة</button>
+    </div>
+  `;
+  $('permModal').classList.remove('hidden');
+}
+
+function closePermModal(){ $('permModal').classList.add('hidden'); }
+
+function saveUserModalPerms(role, id){
+  const user = role==='employee' ? emp(id) : role==='driver' ? drv(id) : cust(id);
+  if(!user) return;
+  user.active = !!$('mp_active').checked;
+  if(role !== 'customer' && $('mp_pin')) user.pin = $('mp_pin').value.trim();
+  const perms = {};
+  Object.keys(PERM_LABELS[role]).forEach(k => { perms[k] = !!$(`mp_${k}`)?.checked; });
+  user.perms = perms;
+  save(); fillUserLogin(); closePermModal(); renderOwner();
+  alert('تم حفظ صلاحيات الحساب بنجاح');
+}
+
+function resetUserPermsToDefault(role, id){
+  const user = role==='employee' ? emp(id) : role==='driver' ? drv(id) : cust(id);
+  if(!user) return;
+  delete user.perms;
+  save(); closePermModal(); renderOwner();
+  alert('تمت استعادة الصلاحيات الافتراضية للفئة');
+}
+
+/* ================== الطلبات ================== */
+function renderOrders(){
+  const emps = state.employees.filter(e=>e.active), drvs = state.drivers.filter(d=>d.active);
+  $('tabContent').innerHTML=`
+    <div class="accordion-header" onclick="toggleAccordion('addOrderSection')"><span>🚗 تسجيل طلب توصيل جديد (بالخريطة الدقيقة)</span><span>▼</span></div>
+    <div id="addOrderSection" class="accordion-content card">
+      <div class="grid g3">
+        <div><label class="lbl">الموظف المسؤول</label><select id="oEmp">${emps.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('') || '<option value="">بدون موظف</option>'}</select></div>
+        <div><label class="lbl">السائق (الكابتن)</label><select id="oDrv">${drvs.map(d=>`<option value="${d.id}">${esc(d.name)} (${esc(d.car||'عادي')})</option>`).join('') || '<option value="">بدون سائق</option>'}</select></div>
+        <div><label class="lbl">اسم العميل وهاتفه</label><input id="oCustomer" placeholder="اسم العميل والهاتف"></div>
+      </div>
+      <div id="ownerMapBox" style="margin-top:12px;"></div>
+      <div class="grid g2" style="margin-top:12px;">
+        <div><label class="lbl">عرض سعر العميل (جنيه)</label><input id="oCustomerOffer" type="number" placeholder="اختياري"></div>
+        <div style="display:flex;align-items:flex-end;"><button class="ok" style="width:100%;" onclick="addNewOrder()">نشر الطلب وتوجيهه</button></div>
+      </div>
+    </div>
+    <div class="card"><h3>قائمة الطلبات (العملاء / الموظفين / الإدارة)</h3><div id="ordersTableContainer" class="table-wrap" style="margin-top:10px;"></div></div>`;
+  initMapPicker('ownerMapBox', 'oMap', true);
+  renderOrdersListTable();
+}
+
+function addNewOrder(){
+  const employeeId = +$('oEmp').value || null, driverId = +$('oDrv').value || null;
+  const customerName = $('oCustomer').value.trim() || 'عميل', mapData = readMapOrderData(), customerOffer = +$('oCustomerOffer').value || 0;
+  if(!mapData.from || !mapData.to || mapData.distanceKm <= 0) return alert('يرجى تحديد الانطلاق والوصول والمسافة');
+  const c = calc(mapData.distanceKm);
+  state.orders.unshift({ id: orderNo(), source:'owner', employeeId, driverId, customerName, from: mapData.from, to: mapData.to, pickupCoords: mapData.pickupCoords, dropoffCoords: mapData.dropoffCoords, distanceKm: mapData.distanceKm, customerOffer: customerOffer || c.total, fairPrice: c.total, negotiationStatus: 'قيد المفاوضة', status: 'pending', createdAt: nowISO(), ...c });
+  save(); renderOrders();
+}
+function assignOrderParties(orderId){
+  const o = state.orders.find(x=>x.id===orderId); if(!o) return;
+  if($(`assignDrv_${orderId}`)) o.driverId = +$(`assignDrv_${orderId}`).value || null;
+  if($(`assignEmp_${orderId}`)) o.employeeId = +$(`assignEmp_${orderId}`).value || null;
+  save(); renderOrdersListTable(); alert('تم التعيين بنجاح');
+}
+function updateOrderNegotiation(id, status){
+  const o = state.orders.find(x=>x.id===id); if(!o) return;
+  o.negotiationStatus = status; if(status==='تم قبول السعر') o.status='accepted'; if(status==='تم رفض السعر') o.status='rejected';
+  save(); renderOrdersListTable();
+}
+function updateOrderStatus(id, newStatus){ const o = state.orders.find(x=>x.id===id); if(o){ o.status=newStatus; save(); renderOrdersListTable(); } }
+function deleteOrder(id){ if(confirm('حذف الطلب؟')){ state.orders=state.orders.filter(x=>x.id!==id); save(); renderOrdersListTable(); } }
+
+function buildOrderDispatchMsg(o, roleTarget='driver'){
+  let msg = `🚗 *طلب توصيل مكتب عاطف وهبة (#${o.id})*\n👤 العميل: ${o.customerName}${o.customerPhone ? ' ('+o.customerPhone+')' : ''}\n🟢 من: ${o.from}\n`;
+  if(o.pickupCoords) msg += `📍 خريطة الانطلاق: https://maps.google.com/?q=${o.pickupCoords}\n`;
+  msg += `🔴 إلى: ${o.to}\n`; if(o.dropoffCoords) msg += `📍 خريطة الوصول: https://maps.google.com/?q=${o.dropoffCoords}\n`;
+  msg += `🛣️ المسافة: ${o.distanceKm} كم\n💰 الأجرة الإجمالية: ${money(o.total)} ج.م\n`;
+  if(roleTarget==='driver') msg += `💵 حصة السائق (50%): ${money(o.driverShare)} ج.م\n`;
+  else msg += `📊 التوزيع: سائق ${money(o.driverShare)} | موظف ${money(o.employeeShare)} | مالك ${money(o.ownerShare)}\n`;
+  return msg + `📌 الحالة: ${o.negotiationStatus}`;
+}
+function sendWaDetails(id, target='driver'){
+  const o = state.orders.find(x=>x.id===id); if(!o) return;
+  if(target==='owner') openWa(state.settings.ownerPhone, buildOrderDispatchMsg(o, 'owner'));
+  else { const d = drv(o.driverId); if(!d) return alert('لم يتم تعيين سائق'); openWa(d.phone, buildOrderDispatchMsg(o, 'driver')); }
+}
+
+function renderOrdersListTable(){
+  const container = $('ordersTableContainer'); if(!container) return;
+  const activeDrvs = state.drivers.filter(d=>d.active), activeEmps = state.employees.filter(e=>e.active);
+  container.innerHTML=`
+  <table>
+    <thead><tr><th># / المصدر</th><th>العميل</th><th>التعيين</th><th>من ⟵ إلى</th><th>الأسعار والعمولة</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+    <tbody>
+      ${state.orders.map(o=>{
+        const e=emp(o.employeeId), d=drv(o.driverId);
+        const srcBadge = o.source==='customer' ? '<span class="pill warnc">عميل</span>' : o.source==='employee' ? '<span class="pill mainc">موظف</span>' : '<span class="pill">إدارة</span>';
+        return `<tr>
+          <td><b>#${o.id}</b><br>${srcBadge}</td>
+          <td><b>${esc(o.customerName)}</b><br><small class="num muted">${esc(o.customerPhone||'')}</small></td>
+          <td><div style="min-width:150px;">
+            <small><b>موظف:</b> ${esc(e?.name||'غير معين')}</small><br><small><b>سائق:</b> ${esc(d?.name||'غير معين')}</small>
+            <div class="row" style="margin-top:4px;gap:4px;">
+              <select id="assignEmp_${o.id}" style="padding:4px;font-size:11px;"><option value="">موظف...</option>${activeEmps.map(x=>`<option value="${x.id}" ${o.employeeId===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
+              <select id="assignDrv_${o.id}" style="padding:4px;font-size:11px;"><option value="">سائق...</option>${activeDrvs.map(x=>`<option value="${x.id}" ${o.driverId===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
+              <button class="ghost" style="padding:4px 7px;font-size:11px;" onclick="assignOrderParties(${o.id})">حفظ</button>
+            </div></div>
+          </td>
+          <td>${esc(o.from)} ⟵ ${esc(o.to)}<br><small class="okc">${o.distanceKm} كم</small></td>
+          <td>عادل: <b class="okc">${money(o.fairPrice)} ج.م</b><br>عرض: <span class="warnc">${money(o.customerOffer)} ج.م</span><br><small class="muted">س:${money(o.driverShare)} | م:${money(o.employeeShare)} | أ:${money(o.ownerShare)}</small></td>
+          <td><span class="pill">${o.negotiationStatus}</span><br><b>${o.status==='delivered'?'تم التسليم':o.status==='accepted'?'مقبول':o.status==='rejected'?'مرفوض':o.status==='cancelled'?'ملغي':'انتظار'}</b></td>
+          <td><div style="display:flex;gap:4px;flex-wrap:wrap;max-width:210px;">
+            <button class="ok" onclick="updateOrderNegotiation(${o.id}, 'تم قبول السعر')">قبول</button>
+            <button class="bad" onclick="updateOrderNegotiation(${o.id}, 'تم رفض السعر')">رفض</button>
+            <button class="accent" onclick="updateOrderStatus(${o.id}, 'delivered')">تسليم</button>
+            <button class="warn" onclick="updateOrderStatus(${o.id}, 'cancelled')">إلغاء</button>
+            <button class="ghost" onclick="sendWaDetails(${o.id}, 'driver')">💬 للسائق</button>
+            <button class="bad" onclick="deleteOrder(${o.id})">حذف</button>
+          </div></td>
+        </tr>`;
+      }).join('')||'<tr><td colspan="7" style="text-align:center;">لا توجد طلبات</td></tr>'}
+    </tbody>
+  </table>`;
+}
+
+/* ================== الإعدادات وتغيير شعار التطبيق ================== */
+function renderReports(){
+  $('tabContent').innerHTML=`
+    <div class="grid g2">
+      <div class="card">
+        <h3>🎨 تغيير شعار (لوجو) التطبيق</h3>
+        <div class="row" style="margin:14px 0;">
+          <img src="${getLogoSrc()}" class="brand-logo js-app-logo" style="width:76px;height:76px;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="brand-logo" style="width:76px;height:76px;display:none;">ع و</div>
+          <div style="flex:1;"><label class="lbl">اختر صورة الشعار الجديد:</label><input id="appLogoInput" type="file" accept="image/*" onchange="uploadNewAppLogo(this)"></div>
+        </div>
+        <button class="ghost" onclick="resetAppLogo()">استعادة الشعار الافتراضي</button>
+      </div>
+      <div class="card">
+        <h3>⚙️ إعدادات الأجرة والتواصل</h3>
+        <div class="grid g2" style="margin-top:12px;">
+          <div><label class="lbl">الأجرة الأساسية (جنيه)</label><input id="sBase" type="number" value="${state.settings.baseFare}"></div>
+          <div><label class="lbl">سعر الكيلومتر (جنيه)</label><input id="sPerKm" type="number" value="${state.settings.perKmFare}"></div>
+          <div style="grid-column:span 2;"><label class="lbl">رقم واتساب المالك</label><input id="sPhone" class="num" value="${esc(state.settings.ownerPhone)}"></div>
+          <div><label class="lbl">تغيير اسم مستخدم الإدارة</label><input id="sOwnerUser" type="password" placeholder="اتركه فارغاً للإبقاء على الحالي"></div>
+          <div><label class="lbl">تغيير كلمة مرور الإدارة</label><input id="sOwnerPin" type="password" placeholder="اتركه فارغاً للإبقاء على الحالي"></div>
+        </div>
+        <div style="margin-top:15px;"><button class="ok" onclick="saveSettings()">حفظ التعديلات</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>💾 إدارة البيانات والنسخ الاحتياطي</h3>
+      <div class="row" style="margin-top:10px;">
+        <button class="ghost" onclick="exportJSON()">📥 تصدير JSON</button>
+        <button class="accent" onclick="seedDemo()">بيانات تجريبية</button>
+        <button class="bad" onclick="wipeData()">مسح جميع البيانات</button>
+      </div>
+    </div>`;
+}
+function uploadNewAppLogo(input){
+  if(!input.files || !input.files[0]) return;
+  resizeImage(input.files[0], 300, (dataUrl)=>{ state.settings.appLogo = dataUrl; save(); applyAppLogo(); alert('تم تغيير شعار التطبيق بنجاح!'); });
+}
+function resetAppLogo(){ state.settings.appLogo = ''; save(); applyAppLogo(); alert('تم استعادة الشعار الافتراضي'); }
+function saveSettings(){
+  state.settings.baseFare = +$('sBase').value || 10; state.settings.perKmFare = +$('sPerKm').value || 5;
+  state.settings.ownerPhone = normPhone($('sPhone').value);
+  const newU = ($('sOwnerUser').value||'').trim(), newP = $('sOwnerPin').value||'';
+  if(newU) state.settings.ownerUser = newU; if(newP) state.settings.ownerPin = newP;
+  save(); alert('تم حفظ الإعدادات');
+}
+function exportJSON(){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download = 'atef_wahba_system_data.json'; a.click(); }
+function wipeData(){ if(confirm('مسح جميع البيانات؟')){ localStorage.removeItem(KEY); location.reload(); } }
+
+/* ================== بوابة الموظف (مقيدة بصلاحياته) ================== */
+function renderEmployeePortal(){
+  const e = emp(session.id); if(!e || !e.active){ logout(); return; }
+  const p = getEmpPerms(e);
+  const myOrders = state.orders.filter(o=>o.employeeId===e.id);
+  const activeDrvs = state.drivers.filter(d=>d.active);
+  const totalCommission = myOrders.filter(o=>o.status!=='cancelled'&&o.status!=='rejected').reduce((a,o)=>a+(+o.employeeShare||0),0);
+
+  $('tabContent').innerHTML=`
+    <div class="card row space" style="gap:15px;">
+      <div class="row" style="gap:15px;">
+        <img src="${e.photo || getLogoSrc()}" class="avatar" style="width:64px;height:64px;" onerror="this.style.display='none'">
+        <div><h3>أهلاً بك يا ${esc(e.name)} (موظف)</h3><p class="muted">الهاتف: ${esc(e.phone)} | العنوان: ${esc(e.address||'-')}</p></div>
+      </div>
+      ${p.canViewCommission ? `<div style="text-align:left;"><div class="muted" style="font-size:12px;">إجمالي عمولتك (25%)</div><h2 class="okc">${money(totalCommission)} ج.م</h2></div>` : ''}
+    </div>
+
+    ${p.canCreateOrder ? `
+    <div class="card">
+      <h3>➕ تسجيل طلب توصيل جديد</h3>
+      <div class="grid g3" style="margin-top:12px;">
+        <div><label class="lbl">اسم العميل</label><input id="eCustName" placeholder="اسم العميل"></div>
+        <div><label class="lbl">هاتف العميل</label><input id="eCustPhone" class="num" placeholder="01xxxxxxxxx"></div>
+        <div><label class="lbl">تعيين سائق</label>
+          <select id="eDrvSelect"><option value="all">إتاحة لجميع السائقين النشطين</option>${activeDrvs.map(d=>`<option value="${d.id}">${esc(d.name)} (${esc(d.car||'عادي')})</option>`).join('')}</select>
+        </div>
+      </div>
+      <div id="empMapBox" style="margin-top:12px;"></div>
+      <div class="grid g2" style="margin-top:12px;">
+        <div><label class="lbl">عرض السعر / المفاوضة (جنيه)</label><input id="eOffer" type="number" placeholder="اختياري"></div>
+        <div style="display:flex;align-items:flex-end;"><button class="ok" style="width:100%;padding:12px;" onclick="submitEmployeeOrder()">🚀 تسجيل الطلب</button></div>
+      </div>
+      <div id="empDispatchPanel" class="dispatch-panel hidden"></div>
+    </div>` : `<div class="card"><p class="warnc">⚠️ صلاحية إنشاء الطلبات غير مفعلة لحسابك من الإدارة.</p></div>`}
+
+    <div class="card">
+      <h3>طلبات التوصيل الخاصة بك</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>العميل</th><th>السائق</th><th>من ⟵ إلى</th><th>الإجمالي</th>${p.canViewCommission?'<th>حصتك (25%)</th>':''}<th>الحالة</th><th>إجراءات</th></tr></thead>
+          <tbody>
+            ${myOrders.map(o=>{
+              const d = drv(o.driverId);
+              return `<tr>
+                <td>#${o.id}</td>
+                <td>${esc(o.customerName)} ${p.canViewCustomers && o.customerPhone ? `<br><small class="num muted">${esc(o.customerPhone)}</small>`:''}</td>
+                <td>${esc(d?.name||'متاح للسائقين')}</td>
+                <td>${esc(o.from)} ⟵ ${esc(o.to)}<br><small class="okc">${o.distanceKm} كم</small></td>
+                <td>${money(o.total)} ج.م</td>
+                ${p.canViewCommission ? `<td class="okc"><b>${money(o.employeeShare)} ج.م</b></td>` : ''}
+                <td><b>${o.negotiationStatus}</b></td>
+                <td><div class="row">
+                  ${p.canDispatchWa ? `<button class="warn" onclick="sendWaDetails(${o.id}, 'owner')">📲 للمالك</button>${d?`<button class="ghost" onclick="sendWaDetails(${o.id}, 'driver')">🛵 للسائق</button>`:''}` : ''}
+                  ${p.canCancelOwnOrder && o.status==='pending' ? `<button class="bad" onclick="cancelOwnEmpOrder(${o.id})">إلغاء</button>` : ''}
+                </div></td>
+              </tr>`;
+            }).join('')||'<tr><td colspan="8" style="text-align:center;">لا توجد طلبات مسجلة عبرك</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  if(p.canCreateOrder) initMapPicker('empMapBox', 'eMap', p.canViewCommission);
+}
+
+function cancelOwnEmpOrder(id){
+  const e = emp(session.id); if(!e || !getEmpPerms(e).canCancelOwnOrder) return;
+  const o = state.orders.find(x=>x.id===id && x.employeeId===e.id);
+  if(o && confirm('إلغاء هذا الطلب؟')){ o.status='cancelled'; o.negotiationStatus='ملغي من الموظف'; save(); renderEmployeePortal(); }
+}
+
+function submitEmployeeOrder(){
+  const e = emp(session.id); if(!e) return;
+  const p = getEmpPerms(e); if(!p.canCreateOrder) return alert('ليست لديك صلاحية إنشاء طلبات');
+  const custName = $('eCustName').value.trim() || 'عميل', custPhone = normPhone($('eCustPhone').value);
+  const drvVal = $('eDrvSelect').value, driverId = drvVal === 'all' ? null : (+drvVal || null);
+  const offer = +($('eOffer').value || 0), mapData = readMapOrderData();
+  if(!mapData.from || !mapData.to || mapData.distanceKm <= 0) return alert('يرجى تحديد نقطتي الانطلاق والوصول والمسافة');
+
+  const c = calc(mapData.distanceKm), id = orderNo();
+  const order = {
+    id, source:'employee', employeeId: e.id, driverId, customerName: custName, customerPhone: custPhone,
+    from: mapData.from, to: mapData.to, pickupCoords: mapData.pickupCoords, dropoffCoords: mapData.dropoffCoords,
+    distanceKm: mapData.distanceKm, customerOffer: offer || c.total, fairPrice: c.total,
+    negotiationStatus: 'بانتظار السائق', status: 'pending', createdAt: nowISO(), ...c
+  };
+  state.orders.unshift(order); save();
+
+  const panel = $('empDispatchPanel');
+  panel.classList.remove('hidden');
+  if(!p.canDispatchWa){
+    panel.innerHTML = `<h3 class="okc">✅ تم حفظ الطلب #${order.id} بنجاح</h3>`;
+    return;
+  }
+  const ownerWaUrl = wa(state.settings.ownerPhone, buildOrderDispatchMsg(order, 'owner'));
+  let driversButtons = '';
+  if(driverId){
+    const d = drv(driverId);
+    if(d) driversButtons = `<a href="${wa(d.phone, buildOrderDispatchMsg(order, 'driver'))}" target="_blank"><button type="button" class="accent">🛵 إرسال للسائق (${esc(d.name)})</button></a>`;
+  } else {
+    driversButtons = state.drivers.filter(d=>d.active).map(d=>`<a href="${wa(d.phone, buildOrderDispatchMsg(order, 'driver'))}" target="_blank"><button type="button" class="accent">🛵 إرسال لـ ${esc(d.name)}</button></a>`).join(' ');
+  }
+  panel.innerHTML = `<h3 class="okc">✅ تم حفظ الطلب #${order.id} بنجاح</h3><p style="margin:6px 0 12px;">اضغط للإرسال عبر واتساب:</p><div class="row"><a href="${ownerWaUrl}" target="_blank"><button type="button" class="warn">📲 إرسال للمالك</button></a> ${driversButtons}</div>`;
+}
+
+/* ================== بوابة السائق (مقيدة بصلاحياته) ================== */
+function renderDriverPortal(){
+  const d = drv(session.id); if(!d || !d.active){ logout(); return; }
+  const p = getDrvPerms(d);
+  const myOrders = state.orders.filter(o=>o.driverId===d.id || (o.source==='employee' && !o.driverId && o.status==='pending'));
+
+  $('tabContent').innerHTML=`
+    <div class="card row" style="gap:20px;">
+      <img src="${d.photo || getLogoSrc()}" class="avatar" style="width:68px;height:68px;" onerror="this.style.display='none'">
+      <div><h3>أهلاً بك يا كابتن ${esc(d.name)}</h3><p class="muted">الوسيلة: ${esc(d.car||'-')} | الهاتف: ${esc(d.phone)}</p></div>
+    </div>
+    <div class="card">
+      <h3>رحلاتك والطلبات المتاحة</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>العميل</th><th>من ⟵ إلى</th><th>المسافة</th>${p.canViewEarnings?'<th>الأجرة</th><th>حصتك (50%)</th>':''}<th>الحالة</th><th>إجراءات</th></tr></thead>
+          <tbody>
+            ${myOrders.map(o=>`<tr>
+              <td>#${o.id}</td>
+              <td>${esc(o.customerName)} ${p.canSeeCustomerPhone && o.customerPhone ? `<br><small class="num muted">${esc(o.customerPhone)}</small>` : ''}</td>
+              <td>${esc(o.from)} ⟵ ${esc(o.to)}</td><td>${o.distanceKm} كم</td>
+              ${p.canViewEarnings ? `<td>${money(o.total)} ج.م</td><td class="okc"><b>${money(o.driverShare)} ج.م</b></td>` : ''}
+              <td><b>${o.negotiationStatus}</b><br><small>${o.status==='delivered'?'تم التسليم':''}</small></td>
+              <td><div class="row">
+                ${p.canAcceptOrder && o.status==='pending' ? `<button class="ok" onclick="acceptOrderAsDriver(${o.id})">موافقة</button>` : ''}
+                ${p.canRejectOrder && o.status==='pending' ? `<button class="bad" onclick="updateDriverNeg(${o.id}, 'تم رفض السعر')">رفض</button>` : ''}
+                ${p.canMarkDelivered && o.status==='accepted' ? `<button class="accent" onclick="deliverOrderAsDriver(${o.id})">✅ تم التسليم</button>` : ''}
+                ${p.canUseWhatsApp ? `<button class="ghost" onclick="sendWaDetails(${o.id}, 'owner')">💬 للمالك</button>` : ''}
+              </div></td>
+            </tr>`).join('')||'<tr><td colspan="8" style="text-align:center;">لا توجد رحلات متاحة</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+function acceptOrderAsDriver(id){
+  const d = drv(session.id); if(!d || !getDrvPerms(d).canAcceptOrder) return;
+  const o = state.orders.find(x=>x.id===id);
+  if(o){ if(!o.driverId) o.driverId = session.id; o.negotiationStatus = 'تم قبول السعر'; o.status = 'accepted'; save(); renderDriverPortal(); }
+}
+function deliverOrderAsDriver(id){
+  const d = drv(session.id); if(!d || !getDrvPerms(d).canMarkDelivered) return;
+  const o = state.orders.find(x=>x.id===id && x.driverId===d.id);
+  if(o){ o.status = 'delivered'; save(); renderDriverPortal(); }
+}
+function updateDriverNeg(id, status){
+  const d = drv(session.id); if(!d || !getDrvPerms(d).canRejectOrder) return;
+  const o = state.orders.find(x=>x.id===id);
+  if(o){ o.negotiationStatus = status; o.status = 'rejected'; save(); renderDriverPortal(); }
+}
+
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+{
+  "entities": {
+    "OfficeSettings": {
+      "title": "OfficeSettings",
+      "description": "Configuration, fare parameters, owner credentials, default role permissions, and branding for the delivery office",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated Firebase UID owning this office workspace" },
+        "ownerUser": { "type": "string", "description": "Owner portal username" },
+        "ownerPin": { "type": "string", "description": "Owner portal password" },
+        "ownerPhone": { "type": "string", "description": "Normalized Egyptian WhatsApp phone number of the owner" },
+        "baseFare": { "type": "number", "description": "Base delivery fare in EGP" },
+        "perKmFare": { "type": "number", "description": "Per-kilometer delivery fare in EGP" },
+        "orderSeq": { "type": "integer", "description": "Sequential order counter" },
+        "appLogoBase64": { "type": "string", "description": "Optional base64-encoded custom office logo" },
+        "empDefaultPerms": { "type": "object", "description": "Default permission map for employees" },
+        "drvDefaultPerms": { "type": "object", "description": "Default permission map for drivers" },
+        "custDefaultPerms": { "type": "object", "description": "Default permission map for customers" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp" }
+      },
+      "required": ["userId", "ownerUser", "ownerPin", "ownerPhone", "baseFare", "perKmFare", "orderSeq", "empDefaultPerms", "drvDefaultPerms", "custDefaultPerms", "createdAt", "updatedAt"]
+    },
+    "CustomerProfile": {
+      "title": "CustomerProfile",
+      "description": "Registered customer profile and per-customer permission overrides",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "activeAccount": { "type": "boolean" },
+        "customPerms": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "phone", "address", "activeAccount", "createdAt", "updatedAt"]
+    },
+    "EmployeeProfile": {
+      "title": "EmployeeProfile",
+      "description": "Registered office employee profile, optional PIN, avatar, and per-employee permissions",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "notes": { "type": "string" },
+        "pin": { "type": "string" },
+        "photoBase64": { "type": "string" },
+        "activeAccount": { "type": "boolean" },
+        "customPerms": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "phone", "address", "notes", "pin", "photoBase64", "activeAccount", "createdAt", "updatedAt"]
+    },
+    "DriverProfile": {
+      "title": "DriverProfile",
+      "description": "Registered delivery driver profile, vehicle type, optional PIN, avatar, and permissions",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "car": { "type": "string" },
+        "address": { "type": "string" },
+        "pin": { "type": "string" },
+        "photoBase64": { "type": "string" },
+        "activeAccount": { "type": "boolean" },
+        "customPerms": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "phone", "car", "address", "pin", "photoBase64", "activeAccount", "createdAt", "updatedAt"]
+    },
+    "DeliveryOrder": {
+      "title": "DeliveryOrder",
+      "description": "Delivery order with route coordinates, distance, fair fare, customer offer, and 50/25/25 commission split",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "orderNumber": { "type": "integer" },
+        "source": { "type": "string", "enum": ["customer", "employee", "owner"] },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "customerAddress": { "type": "string" },
+        "employeeId": { "type": "string" },
+        "driverId": { "type": "string" },
+        "fromLocation": { "type": "string" },
+        "toLocation": { "type": "string" },
+        "pickupCoords": { "type": "string" },
+        "dropoffCoords": { "type": "string" },
+        "distanceKm": { "type": "number" },
+        "customerOffer": { "type": "number" },
+        "fairPrice": { "type": "number" },
+        "total": { "type": "number" },
+        "driverShare": { "type": "number" },
+        "employeeShare": { "type": "number" },
+        "ownerShare": { "type": "number" },
+        "notes": { "type": "string" },
+        "negotiationStatus": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected", "delivered", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "orderNumber", "source", "customerId", "customerName", "customerPhone", "customerAddress",
+        "employeeId", "driverId", "fromLocation", "toLocation", "pickupCoords", "dropoffCoords",
+        "distanceKm", "customerOffer", "fairPrice", "total", "driverShare", "employeeShare", "ownerShare",
+        "notes", "negotiationStatus", "status", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/OfficeSettings" },
+      "description": "Office configuration, fare settings, and default role permissions"
+    },
+    "/users/{userId}/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/CustomerProfile" },
+      "description": "Customers managed by the authenticated office workspace"
+    },
+    "/users/{userId}/employees/{employeeId}": {
+      "schema": { "$ref": "#/entities/EmployeeProfile" },
+      "description": "Employees managed by the authenticated office workspace"
+    },
+    "/users/{userId}/drivers/{driverId}": {
+      "schema": { "$ref": "#/entities/DriverProfile" },
+      "description": "Drivers managed by the authenticated office workspace"
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/DeliveryOrder" },
+      "description": "Delivery orders managed by the authenticated office workspace"
+    }
+  }
+}

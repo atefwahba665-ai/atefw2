@@ -1,0 +1,243 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidNum(val) {
+      return (val is int || val is float) && val >= 0;
+    }
+
+    function isValidEmpPerms(m) {
+      return m is map &&
+        m.keys().hasAll(['canCreateOrder', 'canDispatchWa', 'canViewCommission', 'canViewCustomers', 'canCancelOwnOrder']) &&
+        m.keys().hasOnly(['canCreateOrder', 'canDispatchWa', 'canViewCommission', 'canViewCustomers', 'canCancelOwnOrder']) &&
+        m.canCreateOrder is bool &&
+        m.canDispatchWa is bool &&
+        m.canViewCommission is bool &&
+        m.canViewCustomers is bool &&
+        m.canCancelOwnOrder is bool;
+    }
+
+    function isValidDrvPerms(m) {
+      return m is map &&
+        m.keys().hasAll(['canAcceptOrder', 'canRejectOrder', 'canMarkDelivered', 'canViewEarnings', 'canSeeCustomerPhone', 'canUseWhatsApp']) &&
+        m.keys().hasOnly(['canAcceptOrder', 'canRejectOrder', 'canMarkDelivered', 'canViewEarnings', 'canSeeCustomerPhone', 'canUseWhatsApp']) &&
+        m.canAcceptOrder is bool &&
+        m.canRejectOrder is bool &&
+        m.canMarkDelivered is bool &&
+        m.canViewEarnings is bool &&
+        m.canSeeCustomerPhone is bool &&
+        m.canUseWhatsApp is bool;
+    }
+
+    function isValidCustPerms(m) {
+      return m is map &&
+        m.keys().hasAll(['canPlaceOrder', 'canNegotiatePrice', 'canUseMap', 'canViewHistory']) &&
+        m.keys().hasOnly(['canPlaceOrder', 'canNegotiatePrice', 'canUseMap', 'canViewHistory']) &&
+        m.canPlaceOrder is bool &&
+        m.canNegotiatePrice is bool &&
+        m.canUseMap is bool &&
+        m.canViewHistory is bool;
+    }
+
+    function isValidOfficeSettings(data, userId) {
+      return data.userId == userId &&
+        data.ownerUser is string && data.ownerUser.size() >= 1 && data.ownerUser.size() <= 50 &&
+        data.ownerPin is string && data.ownerPin.size() >= 1 && data.ownerPin.size() <= 50 &&
+        data.ownerPhone is string && data.ownerPhone.size() <= 30 &&
+        isValidNum(data.baseFare) &&
+        isValidNum(data.perKmFare) &&
+        data.orderSeq is int && data.orderSeq >= 1 &&
+        (!('appLogoBase64' in data) || (data.appLogoBase64 is string && data.appLogoBase64.size() <= 250000)) &&
+        isValidEmpPerms(data.empDefaultPerms) &&
+        isValidDrvPerms(data.drvDefaultPerms) &&
+        isValidCustPerms(data.custDefaultPerms) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCustomerProfile(data, userId) {
+      return data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 30 &&
+        data.address is string && data.address.size() <= 300 &&
+        data.activeAccount is bool &&
+        (!('customPerms' in data) || isValidCustPerms(data.customPerms)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidEmployeeProfile(data, userId) {
+      return data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 30 &&
+        data.address is string && data.address.size() <= 300 &&
+        data.notes is string && data.notes.size() <= 300 &&
+        data.pin is string && data.pin.size() <= 50 &&
+        data.photoBase64 is string && data.photoBase64.size() <= 250000 &&
+        data.activeAccount is bool &&
+        (!('customPerms' in data) || isValidEmpPerms(data.customPerms)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDriverProfile(data, userId) {
+      return data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 30 &&
+        data.car is string && data.car.size() <= 100 &&
+        data.address is string && data.address.size() <= 300 &&
+        data.pin is string && data.pin.size() <= 50 &&
+        data.photoBase64 is string && data.photoBase64.size() <= 250000 &&
+        data.activeAccount is bool &&
+        (!('customPerms' in data) || isValidDrvPerms(data.customPerms)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDeliveryOrder(data, userId) {
+      return data.userId == userId &&
+        data.orderNumber is int && data.orderNumber >= 1 &&
+        data.source in ['customer', 'employee', 'owner'] &&
+        data.customerId is string && data.customerId.size() <= 128 &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 120 &&
+        data.customerPhone is string && data.customerPhone.size() <= 30 &&
+        data.customerAddress is string && data.customerAddress.size() <= 300 &&
+        data.employeeId is string && data.employeeId.size() <= 128 &&
+        data.driverId is string && data.driverId.size() <= 128 &&
+        data.fromLocation is string && data.fromLocation.size() >= 1 && data.fromLocation.size() <= 300 &&
+        data.toLocation is string && data.toLocation.size() >= 1 && data.toLocation.size() <= 300 &&
+        data.pickupCoords is string && data.pickupCoords.size() <= 80 &&
+        data.dropoffCoords is string && data.dropoffCoords.size() <= 80 &&
+        isValidNum(data.distanceKm) &&
+        isValidNum(data.customerOffer) &&
+        isValidNum(data.fairPrice) &&
+        isValidNum(data.total) &&
+        isValidNum(data.driverShare) &&
+        isValidNum(data.employeeShare) &&
+        isValidNum(data.ownerShare) &&
+        data.notes is string && data.notes.size() <= 500 &&
+        data.negotiationStatus is string && data.negotiationStatus.size() >= 1 && data.negotiationStatus.size() <= 100 &&
+        data.status in ['pending', 'accepted', 'rejected', 'delivered', 'cancelled'] &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId}/settings/{settingId} {
+      allow get: if isOwner(userId) && isValidId(settingId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(settingId) &&
+        incoming().keys().hasAll(['userId', 'ownerUser', 'ownerPin', 'ownerPhone', 'baseFare', 'perKmFare', 'orderSeq', 'empDefaultPerms', 'drvDefaultPerms', 'custDefaultPerms', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'ownerUser', 'ownerPin', 'ownerPhone', 'baseFare', 'perKmFare', 'orderSeq', 'appLogoBase64', 'empDefaultPerms', 'drvDefaultPerms', 'custDefaultPerms', 'createdAt', 'updatedAt']) &&
+        isValidOfficeSettings(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(settingId) &&
+        isValidOfficeSettings(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['ownerUser', 'ownerPin', 'ownerPhone', 'baseFare', 'perKmFare', 'orderSeq', 'appLogoBase64', 'empDefaultPerms', 'drvDefaultPerms', 'custDefaultPerms', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(settingId);
+    }
+
+    match /users/{userId}/customers/{customerId} {
+      allow get: if isOwner(userId) && isValidId(customerId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(customerId) &&
+        incoming().keys().hasAll(['userId', 'name', 'phone', 'address', 'activeAccount', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'name', 'phone', 'address', 'activeAccount', 'customPerms', 'createdAt', 'updatedAt']) &&
+        isValidCustomerProfile(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(customerId) &&
+        isValidCustomerProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'address', 'activeAccount', 'customPerms', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(customerId);
+    }
+
+    match /users/{userId}/employees/{employeeId} {
+      allow get: if isOwner(userId) && isValidId(employeeId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(employeeId) &&
+        incoming().keys().hasAll(['userId', 'name', 'phone', 'address', 'notes', 'pin', 'photoBase64', 'activeAccount', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'name', 'phone', 'address', 'notes', 'pin', 'photoBase64', 'activeAccount', 'customPerms', 'createdAt', 'updatedAt']) &&
+        isValidEmployeeProfile(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(employeeId) &&
+        isValidEmployeeProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'address', 'notes', 'pin', 'photoBase64', 'activeAccount', 'customPerms', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(employeeId);
+    }
+
+    match /users/{userId}/drivers/{driverId} {
+      allow get: if isOwner(userId) && isValidId(driverId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(driverId) &&
+        incoming().keys().hasAll(['userId', 'name', 'phone', 'car', 'address', 'pin', 'photoBase64', 'activeAccount', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'name', 'phone', 'car', 'address', 'pin', 'photoBase64', 'activeAccount', 'customPerms', 'createdAt', 'updatedAt']) &&
+        isValidDriverProfile(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(driverId) &&
+        isValidDriverProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'car', 'address', 'pin', 'photoBase64', 'activeAccount', 'customPerms', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(driverId);
+    }
+
+    match /users/{userId}/orders/{orderId} {
+      allow get: if isOwner(userId) && isValidId(orderId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(orderId) &&
+        incoming().keys().hasAll([
+          'userId', 'orderNumber', 'source', 'customerId', 'customerName', 'customerPhone', 'customerAddress',
+          'employeeId', 'driverId', 'fromLocation', 'toLocation', 'pickupCoords', 'dropoffCoords',
+          'distanceKm', 'customerOffer', 'fairPrice', 'total', 'driverShare', 'employeeShare', 'ownerShare',
+          'notes', 'negotiationStatus', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'orderNumber', 'source', 'customerId', 'customerName', 'customerPhone', 'customerAddress',
+          'employeeId', 'driverId', 'fromLocation', 'toLocation', 'pickupCoords', 'dropoffCoords',
+          'distanceKm', 'customerOffer', 'fairPrice', 'total', 'driverShare', 'employeeShare', 'ownerShare',
+          'notes', 'negotiationStatus', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidDeliveryOrder(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(orderId) &&
+        isValidDeliveryOrder(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().orderNumber == existing().orderNumber &&
+        !(existing().status in ['delivered', 'cancelled']) &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['employeeId', 'driverId', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'negotiationStatus', 'driverId', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'negotiationStatus', 'updatedAt'])
+        );
+      allow delete: if isOwner(userId) && isValidId(orderId);
+    }
+  }
+}
