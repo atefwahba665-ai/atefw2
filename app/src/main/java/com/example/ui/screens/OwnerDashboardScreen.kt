@@ -175,7 +175,7 @@ fun OwnerDashboardScreen(
                     value = username,
                     onValueChange = { username = it },
                     label = "اسم المستخدم (Admin)",
-                    placeholder = "atef",
+                    placeholder = "admin",
                     testTag = "owner_user_input"
                 )
                 Spacer(Modifier.height(10.dp))

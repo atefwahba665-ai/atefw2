@@ -279,8 +279,10 @@ fun EmployeesManagementTab(
                             if (emp.notes.isNotBlank()) Text(emp.notes, style = MaterialTheme.typography.labelSmall, color = TextMuted)
                         }
                         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            val hasPerms = emp.resolvedPerms(settings.resolvedEmpDefaults()).hasAnyPermission()
                             StatusPill(text = if (emp.activeAccount) "نشط" else "موقوف", color = if (emp.activeAccount) EmeraldOk else CoralBad)
-                            StatusPill(text = if (emp.hasNationalId) "بطاقة ✓" else "بدون بطاقة", color = if (emp.hasNationalId) SkyPrimary else TextMuted)
+                            StatusPill(text = if (hasPerms) "بصلاحيات ✓" else "بدون صلاحيات", color = if (hasPerms) SkyPrimary else AmberWarn)
+                            StatusPill(text = if (emp.hasNationalId) "بطاقة ✓" else "بدون بطاقة", color = if (emp.hasNationalId) IndigoAccent else TextMuted)
                         }
                     }
                     Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -407,8 +409,10 @@ fun DriversManagementTab(
                             Text("📞 ${drv.phone} | 🚗 ${drv.car.ifBlank { "-" }}", style = MaterialTheme.typography.bodySmall, color = TextMuted)
                         }
                         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            val hasPerms = drv.resolvedPerms(settings.resolvedDrvDefaults()).hasAnyPermission()
                             StatusPill(text = if (drv.activeAccount) "نشط" else "موقوف", color = if (drv.activeAccount) EmeraldOk else CoralBad)
-                            StatusPill(text = if (drv.hasNationalId) "بطاقة ✓" else "بدون بطاقة", color = if (drv.hasNationalId) SkyPrimary else TextMuted)
+                            StatusPill(text = if (hasPerms) "بصلاحيات ✓" else "بدون صلاحيات", color = if (hasPerms) SkyPrimary else AmberWarn)
+                            StatusPill(text = if (drv.hasNationalId) "بطاقة ✓" else "بدون بطاقة", color = if (drv.hasNationalId) IndigoAccent else TextMuted)
                         }
                     }
                     Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

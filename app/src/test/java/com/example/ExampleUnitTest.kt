@@ -41,4 +41,15 @@ class ExampleUnitTest {
         assertFalse(DeliveryUtils.verifyPin("", hash))
         assertEquals("", DeliveryUtils.hashPin("   "))
     }
+
+    @Test
+    fun staffDefaultPermissions_startWithNoPermissionsUntilOwnerGrants() {
+        val empDefaults = com.example.data.model.EmployeePermissions()
+        val drvDefaults = com.example.data.model.DriverPermissions()
+        assertFalse(empDefaults.hasAnyPermission())
+        assertFalse(drvDefaults.hasAnyPermission())
+        assertFalse(com.example.data.model.EmployeePermissions.NONE.hasAnyPermission())
+        assertFalse(com.example.data.model.DriverPermissions.NONE.hasAnyPermission())
+        assertEquals("admin", OfficeSettings().ownerUser)
+    }
 }

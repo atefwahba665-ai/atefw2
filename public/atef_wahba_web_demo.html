@@ -188,10 +188,11 @@ function showToast(msg) {
 }
 
 const DEFAULT_PERMS = {
-  employee: { canCreateOrder: true, canDispatchWa: true, canViewCommission: true, canViewCustomers: true, canCancelOwnOrder: false },
-  driver: { canAcceptOrder: true, canRejectOrder: true, canMarkDelivered: true, canViewEarnings: true, canSeeCustomerPhone: true, canUseWhatsApp: true },
+  employee: { canCreateOrder: false, canDispatchWa: false, canViewCommission: false, canViewCustomers: false, canCancelOwnOrder: false },
+  driver: { canAcceptOrder: false, canRejectOrder: false, canMarkDelivered: false, canViewEarnings: false, canSeeCustomerPhone: false, canUseWhatsApp: false },
   customer: { canPlaceOrder: true, canNegotiatePrice: true, canUseMap: true, canViewHistory: true }
 };
+const hasAnyPerm = p => Object.values(p || {}).some(Boolean);
 
 const PERM_LABELS = {
   employee: {
@@ -224,7 +225,7 @@ function ensureDefaults(s) {
   if (!s.orders) s.orders = [];
   if (!s.seq) s.seq = 1;
   if (!s.settings) s.settings = {};
-  if (!s.settings.ownerUser) s.settings.ownerUser = 'atef';
+  if (!s.settings.ownerUser || s.settings.ownerUser === 'atef') s.settings.ownerUser = 'admin';
   if (!s.settings.ownerPinHash) s.settings.ownerPinHash = hashPin('8080');
   if (!s.settings.ownerPhone) s.settings.ownerPhone = '201274823330';
   if (!s.settings.baseFare && s.settings.baseFare !== 0) s.settings.baseFare = 10;
@@ -246,7 +247,7 @@ function loadState() {
   } catch (e) {}
   return ensureDefaults({
     seq: 1,
-    settings: { ownerUser: 'atef', ownerPinHash: hashPin('8080'), ownerPhone: '201274823330', baseFare: 10, perKmFare: 5, appLogo: '' },
+    settings: { ownerUser: 'admin', ownerPinHash: hashPin('8080'), ownerPhone: '201274823330', baseFare: 10, perKmFare: 5, appLogo: '' },
     customers: [], employees: [], drivers: [], orders: []
   });
 }
@@ -671,51 +672,54 @@ function renderEmployeePortal() {
       </div>
     </div>
 
-    ${p.canCreateOrder ? `
-      <div class="card">
-        <h3>➕ تسجيل طلب توصيل جديد</h3>
-        <div class="grid g3" style="margin-top:10px;">
-          <div><label class="lbl">اسم العميل</label><input id="eCustName" placeholder="اسم العميل"></div>
-          <div><label class="lbl">هاتف العميل</label><input id="eCustPhone" class="num" placeholder="01xxxxxxxxx"></div>
-          <div><label class="lbl">تعيين سائق</label>
-            <select id="eDrvSelect"><option value="">إتاحة لجميع السائقين</option>${activeDrvs.map(d => `<option value="${d.id}">${esc(d.name)} (${esc(d.car || 'عادي')})</option>`).join('')}</select>
+    ${!hasAnyPerm(p) ? `
+      <div class="card" style="border-color:var(--warn);"><b class="warnc">🔒 حسابك مسجل بدون صلاحيات حالياً — يتم تفعيل الصلاحيات من خلال المالك فقط.</b></div>
+    ` : `
+      ${p.canCreateOrder ? `
+        <div class="card">
+          <h3>➕ تسجيل طلب توصيل جديد</h3>
+          <div class="grid g3" style="margin-top:10px;">
+            <div><label class="lbl">اسم العميل</label><input id="eCustName" placeholder="اسم العميل"></div>
+            <div><label class="lbl">هاتف العميل</label><input id="eCustPhone" class="num" placeholder="01xxxxxxxxx"></div>
+            <div><label class="lbl">تعيين سائق</label>
+              <select id="eDrvSelect"><option value="">إتاحة لجميع السائقين</option>${activeDrvs.map(d => `<option value="${d.id}">${esc(d.name)} (${esc(d.car || 'عادي')})</option>`).join('')}</select>
+            </div>
           </div>
-        </div>
-        <div id="empMapBox" style="margin-top:10px;"></div>
-        <div class="grid g2" style="margin-top:12px;">
-          <div><label class="lbl">عرض السعر (اختياري)</label><input id="eOffer" type="number" placeholder="السعر المقترح"></div>
-          <div style="display:flex;align-items:flex-end;"><button class="ok" style="width:100%;" onclick="submitEmployeePortalOrder()">🚀 تسجيل الطلب</button></div>
-        </div>
-      </div>` : `<div class="card"><b class="warnc">⚠️ صلاحية إنشاء الطلبات غير مفعلة لحسابك.</b></div>`}
+          <div id="empMapBox" style="margin-top:10px;"></div>
+          <div class="grid g2" style="margin-top:12px;">
+            <div><label class="lbl">عرض السعر (اختياري)</label><input id="eOffer" type="number" placeholder="السعر المقترح"></div>
+            <div style="display:flex;align-items:flex-end;"><button class="ok" style="width:100%;" onclick="submitEmployeePortalOrder()">🚀 تسجيل الطلب</button></div>
+          </div>
+        </div>` : `<div class="card"><b class="warnc">⚠️ صلاحية إنشاء الطلبات غير مفعلة لحسابك.</b></div>`}
 
-    <div class="card">
-      <h3>📦 طلبات التوصيل الخاصة بك (${myOrders.length})</h3>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>#</th><th>العميل</th><th>السائق</th><th>من ⟵ إلى</th><th>الإجمالي</th>${p.canViewCommission ? '<th>عمولتك (25%)</th>' : ''}<th>الحالة</th><th>إجراءات</th></tr></thead>
-          <tbody>
-            ${myOrders.map(o => {
-              const d = drv(o.driverId);
-              return `<tr>
-                <td>#${o.id}</td>
-                <td>${esc(o.customerName)} ${p.canViewCustomers && o.customerPhone ? `<br><small class="muted num">${esc(o.customerPhone)}</small>` : ''}</td>
-                <td>${esc(d?.name || 'متاح للسائقين')}</td>
-                <td>${esc(o.from)} ⟵ ${esc(o.to)}<br><small class="okc">${o.distanceKm} كم</small></td>
-                <td>${money(o.total)} ج.م</td>
-                ${p.canViewCommission ? `<td class="okc"><b>${money(o.employeeShare)} ج.م</b></td>` : ''}
-                <td><span class="pill">${esc(o.negotiationStatus)}</span></td>
-                <td><div class="row">
-                  ${p.canDispatchWa ? `<button class="warn" onclick="dispatchOrderWa(${o.id}, 'owner')">📲 للمالك</button>${d ? `<button class="ghost" onclick="dispatchOrderWa(${o.id}, 'driver')">🛵 للسائق</button>` : ''}` : ''}
-                  ${p.canCancelOwnOrder && o.status === 'pending' ? `<button class="bad" onclick="cancelEmpOrder(${o.id})">إلغاء</button>` : ''}
-                </div></td>
-              </tr>`;
-            }).join('') || '<tr><td colspan="8" style="text-align:center;">لا توجد طلبات مسجلة</td></tr>'}
-          </tbody>
-        </table>
-      </div>
-    </div>`;
+      <div class="card">
+        <h3>📦 طلبات التوصيل الخاصة بك (${myOrders.length})</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>العميل</th><th>السائق</th><th>من ⟵ إلى</th><th>الإجمالي</th>${p.canViewCommission ? '<th>عمولتك (25%)</th>' : ''}<th>الحالة</th><th>إجراءات</th></tr></thead>
+            <tbody>
+              ${myOrders.map(o => {
+                const d = drv(o.driverId);
+                return `<tr>
+                  <td>#${o.id}</td>
+                  <td>${esc(o.customerName)} ${p.canViewCustomers && o.customerPhone ? `<br><small class="muted num">${esc(o.customerPhone)}</small>` : ''}</td>
+                  <td>${esc(d?.name || 'متاح للسائقين')}</td>
+                  <td>${esc(o.from)} ⟵ ${esc(o.to)}<br><small class="okc">${o.distanceKm} كم</small></td>
+                  <td>${money(o.total)} ج.م</td>
+                  ${p.canViewCommission ? `<td class="okc"><b>${money(o.employeeShare)} ج.م</b></td>` : ''}
+                  <td><span class="pill">${esc(o.negotiationStatus)}</span></td>
+                  <td><div class="row">
+                    ${p.canDispatchWa ? `<button class="warn" onclick="dispatchOrderWa(${o.id}, 'owner')">📲 للمالك</button>${d ? `<button class="ghost" onclick="dispatchOrderWa(${o.id}, 'driver')">🛵 للسائق</button>` : ''}` : ''}
+                    ${p.canCancelOwnOrder && o.status === 'pending' ? `<button class="bad" onclick="cancelEmpOrder(${o.id})">إلغاء</button>` : ''}
+                  </div></td>
+                </tr>`;
+              }).join('') || '<tr><td colspan="8" style="text-align:center;">لا توجد طلبات مسجلة</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>`}`;
 
-  if (p.canCreateOrder) setTimeout(() => initMapPicker('empMapBox', 'eMap', p.canViewCommission), 40);
+  if (hasAnyPerm(p) && p.canCreateOrder) setTimeout(() => initMapPicker('empMapBox', 'eMap', p.canViewCommission), 40);
 }
 
 function registerEmployeeSelf() {
@@ -728,12 +732,13 @@ function registerEmployeeSelf() {
   const newEmp = {
     id: Date.now(), name, phone, address, notes, pinHash: hashPin(pin),
     photo: tempUploads.empPhoto, idFront: tempUploads.empFront, idBack: tempUploads.empBack,
+    perms: { canCreateOrder: false, canDispatchWa: false, canViewCommission: false, canViewCustomers: false, canCancelOwnOrder: false },
     active: true, createdAt: nowISO()
   };
   tempUploads.empPhoto = ''; tempUploads.empFront = ''; tempUploads.empBack = '';
   state.employees.unshift(newEmp);
   save();
-  showToast('تم تسجيل الموظف بنجاح');
+  showToast('تم تسجيل الموظف بدون صلاحيات لحين التفعيل من المالك');
   openPortal('employee', newEmp.id);
 }
 
@@ -827,30 +832,33 @@ function renderDriverPortal() {
       </div>
     </div>
 
-    <div class="card">
-      <h3>🛵 رحلاتك والطلبات المتاحة (${myOrders.length})</h3>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>#</th><th>العميل</th><th>من ⟵ إلى</th><th>المسافة</th>${p.canViewEarnings ? '<th>الأجرة</th><th>حصتك (50%)</th>' : ''}<th>الحالة</th><th>إجراءات</th></tr></thead>
-          <tbody>
-            ${myOrders.map(o => `<tr>
-              <td>#${o.id}</td>
-              <td>${esc(o.customerName)} ${p.canSeeCustomerPhone && o.customerPhone ? `<br><small class="muted num">${esc(o.customerPhone)}</small>` : ''}</td>
-              <td>${esc(o.from)} ⟵ ${esc(o.to)}</td>
-              <td>${o.distanceKm} كم</td>
-              ${p.canViewEarnings ? `<td>${money(o.total)} ج.م</td><td class="okc"><b>${money(o.driverShare)} ج.م</b></td>` : ''}
-              <td><span class="pill">${esc(o.negotiationStatus)}</span><br><small>${o.status === 'delivered' ? 'تم التسليم' : ''}</small></td>
-              <td><div class="row">
-                ${p.canAcceptOrder && o.status === 'pending' ? `<button class="ok" onclick="driverOrderAction(${o.id}, 'accept')">قبول</button>` : ''}
-                ${p.canRejectOrder && o.status === 'pending' ? `<button class="bad" onclick="driverOrderAction(${o.id}, 'reject')">رفض</button>` : ''}
-                ${p.canMarkDelivered && o.status === 'accepted' ? `<button class="accent" onclick="driverOrderAction(${o.id}, 'deliver')">✅ تم التسليم</button>` : ''}
-                ${p.canUseWhatsApp ? `<button class="ghost" onclick="dispatchOrderWa(${o.id}, 'owner')">💬 للمالك</button>` : ''}
-              </div></td>
-            </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;">لا توجد رحلات متاحة</td></tr>'}
-          </tbody>
-        </table>
-      </div>
-    </div>`;
+    ${!hasAnyPerm(p) ? `
+      <div class="card" style="border-color:var(--warn);"><b class="warnc">🔒 حسابك مسجل بدون صلاحيات حالياً — يتم تفعيل الصلاحيات من خلال المالك فقط.</b></div>
+    ` : `
+      <div class="card">
+        <h3>🛵 رحلاتك والطلبات المتاحة (${myOrders.length})</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>العميل</th><th>من ⟵ إلى</th><th>المسافة</th>${p.canViewEarnings ? '<th>الأجرة</th><th>حصتك (50%)</th>' : ''}<th>الحالة</th><th>إجراءات</th></tr></thead>
+            <tbody>
+              ${myOrders.map(o => `<tr>
+                <td>#${o.id}</td>
+                <td>${esc(o.customerName)} ${p.canSeeCustomerPhone && o.customerPhone ? `<br><small class="muted num">${esc(o.customerPhone)}</small>` : ''}</td>
+                <td>${esc(o.from)} ⟵ ${esc(o.to)}</td>
+                <td>${o.distanceKm} كم</td>
+                ${p.canViewEarnings ? `<td>${money(o.total)} ج.م</td><td class="okc"><b>${money(o.driverShare)} ج.م</b></td>` : ''}
+                <td><span class="pill">${esc(o.negotiationStatus)}</span><br><small>${o.status === 'delivered' ? 'تم التسليم' : ''}</small></td>
+                <td><div class="row">
+                  ${p.canAcceptOrder && o.status === 'pending' ? `<button class="ok" onclick="driverOrderAction(${o.id}, 'accept')">قبول</button>` : ''}
+                  ${p.canRejectOrder && o.status === 'pending' ? `<button class="bad" onclick="driverOrderAction(${o.id}, 'reject')">رفض</button>` : ''}
+                  ${p.canMarkDelivered && o.status === 'accepted' ? `<button class="accent" onclick="driverOrderAction(${o.id}, 'deliver')">✅ تم التسليم</button>` : ''}
+                  ${p.canUseWhatsApp ? `<button class="ghost" onclick="dispatchOrderWa(${o.id}, 'owner')">💬 للمالك</button>` : ''}
+                </div></td>
+              </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;">لا توجد رحلات متاحة</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>`}`;
 }
 
 function registerDriverSelf() {
@@ -863,12 +871,13 @@ function registerDriverSelf() {
   const newDrv = {
     id: Date.now(), name, phone, car, address, pinHash: hashPin(pin),
     photo: tempUploads.drvPhoto, idFront: tempUploads.drvFront, idBack: tempUploads.drvBack,
+    perms: { canAcceptOrder: false, canRejectOrder: false, canMarkDelivered: false, canViewEarnings: false, canSeeCustomerPhone: false, canUseWhatsApp: false },
     active: true, createdAt: nowISO()
   };
   tempUploads.drvPhoto = ''; tempUploads.drvFront = ''; tempUploads.drvBack = '';
   state.drivers.unshift(newDrv);
   save();
-  showToast('تم تسجيل السائق بنجاح');
+  showToast('تم تسجيل السائق بدون صلاحيات لحين التفعيل من المالك');
   openPortal('driver', newDrv.id);
 }
 
@@ -902,7 +911,7 @@ function renderOwnerPortal() {
         <h3>🔐 دخول الإدارة</h3>
         <div style="margin-top:12px;">
           <label class="lbl">اسم المستخدم (admin)</label>
-          <input id="ownerUser" type="text" autocomplete="off" placeholder="atef">
+          <input id="ownerUser" type="text" autocomplete="off" placeholder="admin">
         </div>
         <div style="margin-top:12px;">
           <label class="lbl">كلمة المرور (Password)</label>
@@ -1046,7 +1055,7 @@ function renderOwnerEmployeesTable() {
           <td><b>${esc(e.name)}</b><br><small class="muted">${esc(e.notes || '-')}</small></td>
           <td class="num">${esc(e.phone)}</td>
           <td>${e.idFront || e.idBack ? `<button class="ghost" onclick="showIdModal('${esc(e.name)}','${esc(e.idFront||'')}','${esc(e.idBack||'')}')">🪪 عرض</button>` : '<span class="muted">لا توجد</span>'}</td>
-          <td>${e.active ? '<span class="okc">نشط</span>' : '<span class="badc">موقوف</span>'}</td>
+          <td>${e.active ? '<span class="okc">نشط</span>' : '<span class="badc">موقوف</span>'}<br>${hasAnyPerm(getEmpPerms(e)) ? '<small class="mainc">بصلاحيات</small>' : '<small class="warnc">بدون صلاحيات</small>'}</td>
           <td><div class="row">
             <button class="accent" onclick="openPermModal('employee', ${e.id})">🛡️ صلاحيات</button>
             <button class="${e.active?'warn':'ok'}" onclick="toggleActiveEntity('employees', ${e.id})">${e.active?'إيقاف':'تفعيل'}</button>
@@ -1097,7 +1106,7 @@ function renderOwnerDriversTable() {
           <td><b>${esc(d.name)}</b><br><small class="muted">${esc(d.car || '-')}</small></td>
           <td class="num">${esc(d.phone)}</td>
           <td>${d.idFront || d.idBack ? `<button class="ghost" onclick="showIdModal('${esc(d.name)}','${esc(d.idFront||'')}','${esc(d.idBack||'')}')">🪪 عرض</button>` : '<span class="muted">لا توجد</span>'}</td>
-          <td>${d.active ? '<span class="okc">نشط</span>' : '<span class="badc">موقوف</span>'}</td>
+          <td>${d.active ? '<span class="okc">نشط</span>' : '<span class="badc">موقوف</span>'}<br>${hasAnyPerm(getDrvPerms(d)) ? '<small class="mainc">بصلاحيات</small>' : '<small class="warnc">بدون صلاحيات</small>'}</td>
           <td><div class="row">
             <button class="accent" onclick="openPermModal('driver', ${d.id})">🛡️ صلاحيات</button>
             <button class="${d.active?'warn':'ok'}" onclick="toggleActiveEntity('drivers', ${d.id})">${d.active?'إيقاف':'تفعيل'}</button>
@@ -1295,8 +1304,8 @@ function wipeAllState() {
 }
 
 function seedDemo() {
-  const e = { id: Date.now() + 1, name: 'محمود حسن', phone: '201012345678', address: 'القاهرة', notes: 'موظف استقبال', pinHash: '', photo: '', idFront: '', idBack: '', active: true, createdAt: nowISO() };
-  const d = { id: Date.now() + 2, name: 'إبراهيم سعيد', phone: '201098765432', car: 'موتوسيكل', address: 'الجيزة', pinHash: '', photo: '', idFront: '', idBack: '', active: true, createdAt: nowISO() };
+  const e = { id: Date.now() + 1, name: 'محمود حسن', phone: '201012345678', address: 'القاهرة', notes: 'موظف استقبال', pinHash: '', photo: '', idFront: '', idBack: '', perms: { canCreateOrder: true, canDispatchWa: true, canViewCommission: true, canViewCustomers: true, canCancelOwnOrder: false }, active: true, createdAt: nowISO() };
+  const d = { id: Date.now() + 2, name: 'إبراهيم سعيد', phone: '201098765432', car: 'موتوسيكل', address: 'الجيزة', pinHash: '', photo: '', idFront: '', idBack: '', perms: { canAcceptOrder: true, canRejectOrder: true, canMarkDelivered: true, canViewEarnings: true, canSeeCustomerPhone: true, canUseWhatsApp: true }, active: true, createdAt: nowISO() };
   const c = { id: Date.now() + 3, name: 'أحمد علي', phone: '201112223334', address: 'المعادي', pinHash: '', idFront: '', idBack: '', active: true, createdAt: nowISO() };
   if (!state.employees.some(x => x.phone === e.phone)) state.employees.push(e);
   if (!state.drivers.some(x => x.phone === d.phone)) state.drivers.push(d);

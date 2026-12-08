@@ -17,10 +17,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.TwoWheeler
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Tab
@@ -265,11 +267,24 @@ fun DriverPortalScreen(
             }
         }
 
-        Text("رحلاتك والطلبات المتاحة (${myOrders.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-
-        if (myOrders.isEmpty()) {
-            EmptyStateCard(Icons.Default.TwoWheeler, "لا توجد رحلات متاحة حالياً", "ستظهر الطلبات المعينة لك أو المفتوحة للسائقين هنا")
+        if (!perms.hasAnyPermission()) {
+            GradientCard(borderColor = AmberWarn) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Warning, contentDescription = null, tint = AmberWarn)
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        "حسابك مسجل بدون صلاحيات حالياً — يتم تفعيل الصلاحيات من خلال المالك فقط.",
+                        color = AmberWarn,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
         } else {
+            Text("رحلاتك والطلبات المتاحة (${myOrders.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+
+            if (myOrders.isEmpty()) {
+                EmptyStateCard(Icons.Default.TwoWheeler, "لا توجد رحلات متاحة حالياً", "ستظهر الطلبات المعينة لك أو المفتوحة للسائقين هنا")
+            } else {
             myOrders.forEach { o ->
                 GradientCard {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -327,6 +342,7 @@ fun DriverPortalScreen(
                     }
                 }
             }
+        }
         }
     }
 }

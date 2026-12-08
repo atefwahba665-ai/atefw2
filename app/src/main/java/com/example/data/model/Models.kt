@@ -3,12 +3,15 @@ package com.example.data.model
 import org.json.JSONObject
 
 data class EmployeePermissions(
-    val canCreateOrder: Boolean = true,
-    val canDispatchWa: Boolean = true,
-    val canViewCommission: Boolean = true,
-    val canViewCustomers: Boolean = true,
+    val canCreateOrder: Boolean = false,
+    val canDispatchWa: Boolean = false,
+    val canViewCommission: Boolean = false,
+    val canViewCustomers: Boolean = false,
     val canCancelOwnOrder: Boolean = false
 ) {
+    fun hasAnyPermission(): Boolean =
+        canCreateOrder || canDispatchWa || canViewCommission || canViewCustomers || canCancelOwnOrder
+
     fun toJson(): String = JSONObject().apply {
         put("canCreateOrder", canCreateOrder)
         put("canDispatchWa", canDispatchWa)
@@ -18,6 +21,8 @@ data class EmployeePermissions(
     }.toString()
 
     companion object {
+        val NONE = EmployeePermissions()
+
         fun fromJson(json: String?, fallback: EmployeePermissions = EmployeePermissions()): EmployeePermissions {
             if (json.isNullOrBlank()) return fallback
             return runCatching {
@@ -35,13 +40,16 @@ data class EmployeePermissions(
 }
 
 data class DriverPermissions(
-    val canAcceptOrder: Boolean = true,
-    val canRejectOrder: Boolean = true,
-    val canMarkDelivered: Boolean = true,
-    val canViewEarnings: Boolean = true,
-    val canSeeCustomerPhone: Boolean = true,
-    val canUseWhatsApp: Boolean = true
+    val canAcceptOrder: Boolean = false,
+    val canRejectOrder: Boolean = false,
+    val canMarkDelivered: Boolean = false,
+    val canViewEarnings: Boolean = false,
+    val canSeeCustomerPhone: Boolean = false,
+    val canUseWhatsApp: Boolean = false
 ) {
+    fun hasAnyPermission(): Boolean =
+        canAcceptOrder || canRejectOrder || canMarkDelivered || canViewEarnings || canSeeCustomerPhone || canUseWhatsApp
+
     fun toJson(): String = JSONObject().apply {
         put("canAcceptOrder", canAcceptOrder)
         put("canRejectOrder", canRejectOrder)
@@ -52,6 +60,8 @@ data class DriverPermissions(
     }.toString()
 
     companion object {
+        val NONE = DriverPermissions()
+
         fun fromJson(json: String?, fallback: DriverPermissions = DriverPermissions()): DriverPermissions {
             if (json.isNullOrBlank()) return fallback
             return runCatching {
@@ -99,7 +109,7 @@ data class CustomerPermissions(
 }
 
 data class OfficeSettings(
-    val ownerUser: String = "atef",
+    val ownerUser: String = "admin",
     val ownerPinHash: String = "",
     val ownerPhone: String = "201274823330",
     val baseFare: Double = 10.0,

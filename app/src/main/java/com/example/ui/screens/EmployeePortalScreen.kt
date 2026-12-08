@@ -413,6 +413,18 @@ fun EmployeePortalScreen(
                     }
                 }
             }
+        } else if (!perms.hasAnyPermission()) {
+            GradientCard(borderColor = AmberWarn) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Warning, contentDescription = null, tint = AmberWarn)
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        "حسابك مسجل بدون صلاحيات حالياً — يتم تفعيل الصلاحيات من خلال المالك فقط.",
+                        color = AmberWarn,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
         } else {
             GradientCard(borderColor = AmberWarn) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -423,8 +435,12 @@ fun EmployeePortalScreen(
             }
         }
 
-        Text("طلبات التوصيل الخاصة بك (${myOrders.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        if (myOrders.isEmpty()) {
+        if (perms.hasAnyPermission()) {
+            Text("طلبات التوصيل الخاصة بك (${myOrders.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        }
+        if (!perms.hasAnyPermission()) {
+            // Waiting for Owner to grant permissions
+        } else if (myOrders.isEmpty()) {
             EmptyStateCard(Icons.Default.LocalShipping, "لا توجد طلبات مسجلة عبرك", "ستظهر جميع طلبات التوصيل التي تسجلها هنا")
         } else {
             myOrders.forEach { o ->

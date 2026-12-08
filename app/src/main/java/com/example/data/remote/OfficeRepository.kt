@@ -36,7 +36,7 @@ class OfficeRepository(private val db: OfficeDatabase) {
 
     private fun defaultSettingsEntity(): OfficeSettingsEntity = OfficeSettingsEntity(
         id = 1,
-        ownerUser = "atef",
+        ownerUser = "admin",
         ownerPinHash = DeliveryUtils.hashPin("8080"),
         ownerPhone = "201274823330",
         baseFare = 10.0,
@@ -66,8 +66,11 @@ class OfficeRepository(private val db: OfficeDatabase) {
         orderDao.observeAll().map { list -> list.map { it.toDomain() } }
 
     suspend fun ensureDefaultSettings() {
-        if (settingsDao.getSettings() == null) {
+        val current = settingsDao.getSettings()
+        if (current == null) {
             settingsDao.upsert(defaultSettingsEntity())
+        } else if (current.ownerUser == "atef") {
+            settingsDao.upsert(current.copy(ownerUser = "admin"))
         }
     }
 
@@ -225,7 +228,7 @@ class OfficeRepository(private val db: OfficeDatabase) {
             idFrontBase64 = idFrontBase64.take(450_000),
             idBackBase64 = idBackBase64.take(450_000),
             activeAccount = true,
-            customPermsJson = null,
+            customPermsJson = EmployeePermissions.NONE.toJson(),
             createdAt = System.currentTimeMillis()
         )
         employeeDao.upsert(entity)
@@ -288,7 +291,7 @@ class OfficeRepository(private val db: OfficeDatabase) {
             idFrontBase64 = idFrontBase64.take(450_000),
             idBackBase64 = idBackBase64.take(450_000),
             activeAccount = true,
-            customPermsJson = null,
+            customPermsJson = DriverPermissions.NONE.toJson(),
             createdAt = System.currentTimeMillis()
         )
         driverDao.upsert(entity)
@@ -435,7 +438,13 @@ class OfficeRepository(private val db: OfficeDatabase) {
                     idFrontBase64 = "",
                     idBackBase64 = "",
                     activeAccount = true,
-                    customPermsJson = null,
+                    customPermsJson = EmployeePermissions(
+                        canCreateOrder = true,
+                        canDispatchWa = true,
+                        canViewCommission = true,
+                        canViewCustomers = true,
+                        canCancelOwnOrder = false
+                    ).toJson(),
                     createdAt = System.currentTimeMillis()
                 )
             )
@@ -451,7 +460,14 @@ class OfficeRepository(private val db: OfficeDatabase) {
                     idFrontBase64 = "",
                     idBackBase64 = "",
                     activeAccount = true,
-                    customPermsJson = null,
+                    customPermsJson = DriverPermissions(
+                        canAcceptOrder = true,
+                        canRejectOrder = true,
+                        canMarkDelivered = true,
+                        canViewEarnings = true,
+                        canSeeCustomerPhone = true,
+                        canUseWhatsApp = true
+                    ).toJson(),
                     createdAt = System.currentTimeMillis()
                 )
             )
